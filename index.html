@@ -1162,7 +1162,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   <label class="ck"><input type="checkbox" id="setNotifPull"> Yukarıdan aşağı çekince Molaya çık / Moladan dön paneli</label>
   <div class="row"><button type="button" class="btn" id="btnNotifPerm">🔔 Bildirim iznini ver</button></div>
 </div></details>
-<details class="sec"><summary>🎬 Tanıtım & Kurulum</summary><div class="secbody"><div class="row"><button class="btn" id="btnTourAgain">Tanıtımı tekrar göster</button><button class="btn pri" id="btnInstallGuide">📲 Masaüstüne / Ana Ekrana Ekle</button></div></div></details>
+<details class="sec"><summary>🎬 Tanıtım & Kurulum</summary><div class="secbody"><div id="newsBox" style="font-size:13px;margin-bottom:10px"></div><div class="row"><button class="btn" id="btnTourAgain">Tanıtımı tekrar göster</button><button class="btn" id="btnNews">🆕 Yenilikler</button><button class="btn pri" id="btnInstallGuide">📲 Masaüstüne / Ana Ekrana Ekle</button></div></div></details>
 <details class="sec"><summary>💾 Yedek</summary><div class="secbody">
 <p>Her 3 günde bir yedek indirmeniz istenir. İstediğiniz zaman da indirebilirsiniz.</p>
 <div class="row"><button class="btn pri" id="btnBackup">Şimdi yedek indir (JSON)</button></div>
@@ -2251,7 +2251,7 @@ function renderGamesHub(){
   $('#gamesList').innerHTML=items.map(function(x){
     return '<button class="gcard" data-game="'+x.id+'"><span class="gic">'+x.ic+'</span><div class="ginf"><b>'+gT(x.t)+'</b><small>'+gT(x.d)+'</small></div><span class="gbest">'+x.b+'</span></button>';
   }).join('');
-  var n=Math.min(4,arenaSet().length),AU='https://ferdiybnss.github.io/piksel-arena/';
+  var n=Math.min(4,arenaSet().length),AU='https://ferdiybnss.github.io/piksel-arena/?install=1&from=bocek';
   $('#arenaBox').innerHTML=n>=4?'<a href="'+AU+'" target="_blank" rel="noopener" class="arenaCard open"><span style="font-size:30px">🕹️</span><div><b>Piksel Arena</b><small>Gizli kapı açıldı! Daha fazla oyun seni bekliyor →</small></div></a>':'<div class="arenaCard"><span style="font-size:30px">🔒</span><div><b>Gizli Kapı</b><small>Arkasında yeni bir oyun dünyası var… 4 farklı oyunda skor yap ('+n+'/4)</small><div class="arBar"><i style="width:'+(n*25)+'%"></i></div></div></div>';
 }
 $('#btnGames').onclick=function(){unlockAudio();renderGamesHub();open('#gamesModal')};
@@ -4973,16 +4973,23 @@ function lbRender(){
     $('#lbInfo').textContent='Çevrimiçi sıralama henüz bağlı değil. Şimdilik sadece bu cihazdaki en iyi skor görünüyor.';
     list.innerHTML='<li>'+escapeHtml(me||'Sen')+' — '+lbLocalBest(g)+' (bu cihaz)</li>';return}
   $('#lbInfo').textContent='Yükleniyor…';list.innerHTML='';
-  fetch(LB_CFG.url+'/rest/v1/scores?game=eq.'+encodeURIComponent(g)+'&select=username,score&order=score.desc&limit=500',{headers:lbHeaders()})
-    .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
-    .then(function(rows){
-      var best={};rows.forEach(function(r){if(!best[r.username]||r.score>best[r.username])best[r.username]=r.score});
+  var tok=++LB_TOK,best={},off=0;
+  function page(){
+    return fetch(LB_CFG.url+'/rest/v1/scores?game=eq.'+encodeURIComponent(g)+'&select=username,score&order=score.desc&limit=1000&offset='+off,{headers:lbHeaders()})
+      .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
+      .then(function(rows){
+        rows.forEach(function(r){if(!best[r.username]||r.score>best[r.username])best[r.username]=r.score});
+        off+=rows.length;
+        if(rows.length>0&&Object.keys(best).length<20&&off<30000)return page()})}
+  page().then(function(){
+      if(tok!==LB_TOK)return;
       var top=Object.keys(best).map(function(u){return {u:u,s:best[u]}}).sort(function(a,b){return b.s-a.s}).slice(0,20);
-      $('#lbInfo').textContent=top.length?'En iyi 20 oyuncu':'Bu oyunda henüz skor yok. İlk sen ol!';
+      $('#lbInfo').textContent=top.length?'En iyi '+top.length+' oyuncu':'Bu oyunda henüz skor yok. İlk sen ol!';
       list.innerHTML=top.map(function(r){return '<li'+(r.u===me?' style="font-weight:800;color:var(--accent)"':'')+'>'+escapeHtml(r.u)+' — '+r.s+'</li>'}).join('');
     })
-    .catch(function(){$('#lbInfo').textContent='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'});
+    .catch(function(){if(tok===LB_TOK)$('#lbInfo').textContent='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'});
 }
+var LB_TOK=0;
 $('#lbGame').onchange=lbRender;
 $('#lbClose').onclick=function(){close('#lbSheet')};
 $('#lbRename').onclick=function(){nameAsk()};
@@ -5183,12 +5190,12 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 });
 
 
-var APP_VERSION='2026-11-30-v54';
-var APP_VER_NO=54;
+var APP_VERSION='2026-11-30-v55';
+var APP_VER_NO=55;
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
-var APP_NEW=[['🏅','Sıralama düzeldi','Genel sıralamada başlık artık seçtiğin oyuna göre değişiyor, her oyunda ilk 20 görünüyor.'],['🚁','Yeni oyun: Drone Teslimat','Parmağınla uç, paket topla, kuş ve bulutlardan kaç!'],['🔑','Gizli Kapı','4 farklı oyunda skor yap, Piksel Arena açılsın.'],['🧠','Dini Bilgi Yarışması','100+ soru, 10 soruluk turlar, seri bonusu ve sıralama.'],['📐','Su Terazisi','Yüzey, Dikey ve Yatay terazi modları.'],['🎬','Sesler','Yeni video sesi 6.2–14 sn. Lingo\'ya girince 3–10 sn çalar.'],['⚙️','Ayarlar','Çıkınca tüm menüler kapanıyor.']];
+var APP_NEW=[['🚁','Drone Teslimat','Yeni oyun: parmağınla uç, paket topla, kuş ve bulutlardan kaç.'],['🔑','Gizli Kapı','4 farklı oyunda skor yap, Piksel Arena açılsın; orada uygulamayı telefona da ekleyebilirsin.'],['🧠','Dini Bilgi Yarışması','120 soru, 10 soruluk turlar, seri bonusu ve genel sıralama.'],['📐','Su Terazisi','Yeni Dikey ve Yatay terazi modları.']];
 var APP_CHANGES=[
-  'Yeni: Drone Teslimat oyunu, Piksel Arena gizli kapısı, Dini Bilgi turları ve sıralaması, Su Terazisi modları.',
+  'Yeni: Drone Teslimat oyunu, Piksel Arena gizli kapısı, Dini Bilgi turları ve sıralaması, Dikey/Yatay terazi.',
   'Araçlar: 📐 Su Terazisi eklendi (telefonu düz koy, baloncuk ortadaysa yüzey terazidedir).',
   'Böceğe dokununca yeni video sesi (duktur duktur lülülülü) de çalıyor; başlangıç ve bitiş saniyesi Ayarlar > Sesler bölümünden değiştirilebilir.',
   'Her telefon bir kez kaydolur: kullanıcı adın ve hesabın bu cihaza bağlı kalır, adı değiştirsen de aynı kayıt güncellenir.',
@@ -5227,6 +5234,20 @@ if($('#btnNotifPerm')){
     Notification.requestPermission().then(function(st){toast(st==='granted'?'🔔 Bildirim izni verildi':'Bildirim izni verilmedi')},function(){});
   };
 }
+function showUpdSheet(){
+  var o=document.getElementById('updSheet');if(o)o.remove();
+  var html='<div id="updSheet" style="position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px">'+
+    '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:20px;max-width:380px;width:100%;max-height:84vh;overflow:auto;font:14px/1.4 system-ui,sans-serif">'+
+    '<div style="background:linear-gradient(135deg,#f59e0b,#ec4899);padding:18px 16px;color:#fff;border-radius:20px 20px 0 0"><div style="font-size:30px">🆕</div><div style="font-weight:800;font-size:20px">Yenilikler</div><div style="opacity:.9;font-size:12px">Sürüm v'+APP_VER_NO+' · Kayıtların silinmedi</div></div>'+
+    '<div style="padding:12px;display:grid;gap:8px">'+
+    APP_NEW.map(function(c){return '<div style="display:flex;gap:10px;align-items:flex-start;background:#1e293b;border-radius:12px;padding:10px"><span style="font-size:22px">'+c[0]+'</span><div><b style="display:block;font-size:14px">'+c[1]+'</b><span style="font-size:12.5px;color:#94a3b8">'+c[2]+'</span></div></div>'}).join('')+
+    '<details style="font-size:12px;color:#94a3b8"><summary style="cursor:pointer">Eski güncellemeler</summary><ul style="padding-left:18px;margin:6px 0">'+APP_CHANGES.slice(1,9).map(function(c){return '<li style="margin-bottom:3px">'+c+'</li>'}).join('')+'</ul></details>'+
+    '<button type="button" id="updOk" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:11px;font-weight:800;font-size:15px;width:100%">Harika, başlayalım!</button></div></div></div>';
+  document.body.insertAdjacentHTML('beforeend',html);
+  document.getElementById('updOk').onclick=function(){document.getElementById('updSheet').remove()};
+}
+function renderNews(){var el=$('#newsBox');if(!el)return;el.innerHTML='<b>🆕 Yenilikler · v'+APP_VER_NO+'</b><ul style="padding-left:18px;margin:6px 0">'+APP_NEW.map(function(c){return '<li style="margin-bottom:3px">'+c[0]+' <b>'+c[1]+'</b>: '+c[2]+'</li>'}).join('')+'</ul>'}
+renderNews();
 function checkAppUpdate(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
   var seen=null;try{seen=localStorage.getItem('hb-app-ver')}catch(e){}
@@ -5234,15 +5255,7 @@ function checkAppUpdate(){
   try{localStorage.setItem('hb-app-ver',APP_VERSION)}catch(e){}
   if(!seen)return;
   if(notifGet('toolsAuto')){S.settings.toolsTab=true;save();syncToolsTabVisibility()}
-  var html='<div id="updSheet" style="position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px">'+
-    '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:20px;max-width:380px;width:100%;max-height:84vh;overflow:auto;font:14px/1.4 system-ui,sans-serif">'+
-    '<div style="background:linear-gradient(135deg,#f59e0b,#ec4899);padding:18px 16px;color:#fff;border-radius:20px 20px 0 0"><div style="font-size:30px">🆕</div><div style="font-weight:800;font-size:20px">Neler yeni?</div><div style="opacity:.9;font-size:12px">Sürüm v'+APP_VER_NO+' · Kayıtların silinmedi</div></div>'+
-    '<div style="padding:12px;display:grid;gap:8px">'+
-    APP_NEW.map(function(c){return '<div style="display:flex;gap:10px;align-items:flex-start;background:#1e293b;border-radius:12px;padding:10px"><span style="font-size:22px">'+c[0]+'</span><div><b style="display:block;font-size:14px">'+c[1]+'</b><span style="font-size:12.5px;color:#94a3b8">'+c[2]+'</span></div></div>'}).join('')+
-    '<details style="font-size:12px;color:#94a3b8"><summary style="cursor:pointer">Eski güncellemeler</summary><ul style="padding-left:18px;margin:6px 0">'+APP_CHANGES.slice(1,9).map(function(c){return '<li style="margin-bottom:3px">'+c+'</li>'}).join('')+'</ul></details>'+
-    '<button type="button" id="updOk" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:11px;font-weight:800;font-size:15px;width:100%">Harika, başlayalım!</button></div></div></div>';
-  document.body.insertAdjacentHTML('beforeend',html);
-  document.getElementById('updOk').onclick=function(){document.getElementById('updSheet').remove()};
+  showUpdSheet();
   try{if('Notification' in window&&Notification.permission==='granted')new Notification(skinCfg().name+' güncellendi (v'+APP_VER_NO+')',{body:APP_CHANGES[0]})}catch(e){}
 }
 function syncPrayerTabVisibility(){
@@ -5561,6 +5574,7 @@ $('#igToggleSteps').onclick=function(){
 };
 $('#igClose').onclick=finishInstallStep;
 $('#btnInstallGuide').onclick=openInstallGuide;
+if($('#btnNews'))$('#btnNews').onclick=function(){showUpdSheet();var o=document.getElementById('updOk');if(o)o.onclick=function(){document.getElementById('updSheet').remove()}};
 
 /* ---------- Tanıtım ---------- */
 var TOUR=[
@@ -5912,7 +5926,7 @@ $('#tNote').value=get('hb-tool-note')||'';
 $('#tNote').addEventListener('input',function(){put('hb-tool-note',this.value)});
 /* Su terazisi (eğim sensörü): yüzey / dikey / yatay */
 var lv={on:false,ox:0,oy:0,got:false,tm:null,ok:false,mode:'flat',ang:0,tc:{vert:0,horiz:0}};
-var LV_HINT={flat:'Telefonu düz bir yüzeye koy. Baloncuk ortadaki halkadaysa yüzey terazidedir.',vert:'Telefonu dik (portre) tut, uzun kenarını duvara/kapıya yasla. Baloncuk ortadaysa yüzey dikeydir (çekül).',horiz:'Telefonu yan (manzara) çevirip uzun kenarını rafa/çıtaya yasla. Baloncuk ortadaysa çıta yataydır.'};
+var LV_HINT={flat:'Telefonu düz bir yüzeye koy. Baloncuk ortadaki halkadaysa yüzey terazidedir.',vert:'Telefonu dik (portre) tut, uzun kenarını duvara/kapıya yasla. Baloncuk ortadaysa yüzey dikeydir (çekül).',horiz:'Telefonu yan çevirip uzun kenarını rafa/çıtaya yasla. Tüp telefonun uzun kenarı boyunca görünür; baloncuk ortadaysa yüzey yataydır.'};
 function lvEv(e){
   if(e.beta==null||e.gamma==null)return;
   if($('#tab-tools').hidden||!$('#lvlCard').open){lvStop();return}
@@ -5931,15 +5945,22 @@ function lvMo(e){
   if($('#tab-tools').hidden||!$('#lvlCard').open){lvStop();return}
   lv.got=true;
   var sg=/iP(hone|ad|od)/.test(navigator.userAgent)?-1:1,ax=a.x*sg,ay=a.y*sg,az=(a.z||0)*sg;
-  if(Math.abs(az)>7.5){$('#lvlXY').textContent='Telefon yatık görünüyor, dik tut.';return}
-  var raw=lv.mode==='vert'?Math.atan2(ax,ay)*180/Math.PI:Math.atan2(ay,Math.abs(ax))*180/Math.PI;
-  lv.raw=raw;var ang=raw-lv.tc[lv.mode],tb=$('#lvlTb'),R=($('#lvlTube').clientWidth||300)/2-26;
-  if(lv.mode==='vert'){R=130-26}
-  var off=Math.max(-R,Math.min(R,-ang*R/15));
-  tb.style.transform=lv.mode==='vert'?'translateY('+(-off).toFixed(1)+'px)':'translateX('+off.toFixed(1)+'px)';
+  if(lv.f){lv.fx=lv.fx*.8+ax*.2;lv.fy=lv.fy*.8+ay*.2;lv.fz=lv.fz*.8+az*.2}else{lv.fx=ax;lv.fy=ay;lv.fz=az;lv.f=1}
+  ax=lv.fx;ay=lv.fy;az=lv.fz;
+  var vert=lv.mode==='vert',tu=$('#lvlTube'),tb=$('#lvlTb'),warn='';
+  if(vert){if(Math.abs(az)>7||Math.abs(ay)<5)warn='Telefonu dik (portre) tut, uzun kenarını duvara yasla.'}
+  else if(Math.abs(az)>7||Math.abs(ax)<5)warn='Telefonu yan (manzara) çevir, uzun kenarını çıtaya yasla.';
+  if(warn){$('#lvlXY').textContent=warn;$('#lvlOut').textContent='--';return}
+  var raw=vert?Math.atan2(ax,Math.abs(ay))*180/Math.PI:Math.atan2(ay,Math.abs(ax))*180/Math.PI;
+  lv.raw=raw;var ang=raw-lv.tc[lv.mode];
+  var landUI=window.innerWidth>window.innerHeight,tubeV=!vert&&!landUI;
+  tu.classList.toggle('v',tubeV);
+  var R=(tubeV?130:(tu.clientWidth/2||150))-26,off=Math.max(-R,Math.min(R,ang*R/15)),dx=0,dy=0;
+  if(vert)dx=off;else if(!landUI)dy=-off;else dx=(ax>0?-1:1)*off;
+  tb.style.transform='translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px)';
   $('#lvlOut').textContent=Math.abs(ang).toFixed(1)+'°';
-  $('#lvlXY').textContent=(lv.mode==='vert'?'Dikeyden sapma: ':'Yataydan sapma: ')+ang.toFixed(1)+'°';
-  var ok=Math.abs(ang)<0.6;$('#lvlTube').classList.toggle('ok',ok);
+  $('#lvlXY').textContent=(vert?'Dikeyden sapma: ':'Yataydan sapma: ')+ang.toFixed(1)+'°';
+  var ok=Math.abs(ang)<0.6;tu.classList.toggle('ok',ok);
   if(ok&&!lv.ok){try{navigator.vibrate&&navigator.vibrate(30)}catch(er){}}
   lv.ok=ok;
 }
@@ -5951,7 +5972,7 @@ function lvStart(){
   var flat=lv.mode==='flat',API=flat?window.DeviceOrientationEvent:window.DeviceMotionEvent;
   function go(){
     if(flat)window.addEventListener('deviceorientation',lvEv);else window.addEventListener('devicemotion',lvMo);
-    lv.on=true;lv.got=false;
+    lv.on=true;lv.got=false;lv.f=0;
     $('#lvlStart').textContent='⏹ Durdur';$('#lvlSub').textContent=LV_HINT[lv.mode];
     lv.tm=setTimeout(function(){if(!lv.got){lvStop();$('#lvlSub').textContent='Eğim sensörü okunamadı. Bu cihaz veya tarayıcı desteklemiyor ya da izin verilmedi.'}},2500)}
   try{
@@ -5965,7 +5986,7 @@ function lvMode(m){
   lvStop();lv.mode=m;
   document.querySelectorAll('[data-lvm]').forEach(function(b){b.classList.toggle('on',b.dataset.lvm===m)});
   $('#lvlFlat').style.display=m==='flat'?'':'none';
-  var tu=$('#lvlTube');tu.hidden=(m==='flat');tu.classList.toggle('v',m==='vert');$('#lvlTb').style.transform='';
+  var tu=$('#lvlTube');tu.hidden=(m==='flat');tu.classList.remove('v');$('#lvlTb').style.transform='';
   $('#lvlCal').textContent=m==='flat'?'🎯 Bu yüzeyi sıfır yap':'🎯 Sıfırla';
   $('#lvlSub').textContent=LV_HINT[m];$('#lvlOut').textContent='0.0°';$('#lvlXY').textContent='';
   lvStart();
