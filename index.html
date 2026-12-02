@@ -584,6 +584,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
 
   <div class="row sp" style="margin:16px 0 8px"><h2 style="margin:0">Bugünün kayıtları</h2><button class="btn" id="btnAddToday">＋ Kayıt ekle</button></div>
   <ul class="list" id="todayList"></ul>
+  <div id="appVerFoot" style="text-align:center;font-size:10.5px;opacity:.3;margin:22px 0 6px;color:var(--muted);user-select:none"></div>
 </section>
 
 <section id="tab-log" role="tabpanel" hidden>
@@ -943,6 +944,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
       <button type="button" class="btn pri" id="admModeScores">🏆 Skorlar</button>
       <button type="button" class="btn" id="admModeAcc">👤 Hesaplar</button>
       <button type="button" class="btn" id="admModeTeams">🛡️ Takımlar</button>
+      <button type="button" class="btn" id="admModeFb">💬 Geri bildirim</button>
     </div>
 
     <div class="two" style="margin-bottom:10px">
@@ -1153,6 +1155,14 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   <div class="row"><button type="button" class="btn" id="btnNotifPerm">🔔 Bildirim iznini ver</button></div>
 </div></details>
 <details class="sec"><summary>🎬 Tanıtım & Kurulum</summary><div class="secbody"><div id="newsBox" style="font-size:13px;margin-bottom:10px"></div><div class="row"><button class="btn" id="btnTourAgain">Tanıtımı tekrar göster</button><button class="btn" id="btnNews">🆕 Yenilikler</button><button class="btn pri" id="btnInstallGuide">📲 Masaüstüne / Ana Ekrana Ekle</button></div></div></details>
+<details class="sec" id="fbSec"><summary>💬 Geri bildirim gönder</summary><div class="secbody"><div class="form">
+<p style="margin:0">Öneri, hata ya da görüşünü yaz; yönetici okuyacak.</p>
+<label>Konu<input type="text" id="fbSubj" maxlength="80" placeholder="Örn: Namaz sayacı"></label>
+<label>Mesaj<textarea id="fbMsg" maxlength="800" rows="4" placeholder="Mesajın..."></textarea></label>
+</div>
+<div class="row"><button type="button" class="btn pri" id="fbSend">✉️ Gönder</button></div>
+<p id="fbStatus" class="sub" style="margin:0;min-height:16px"></p>
+</div></details>
 <details class="sec"><summary>💾 Yedek</summary><div class="secbody">
 <p>Her 3 günde bir yedek indirmeniz istenir. İstediğiniz zaman da indirebilirsiniz.</p>
 <div class="row"><button class="btn pri" id="btnBackup">Şimdi yedek indir (JSON)</button></div>
@@ -5362,9 +5372,10 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 
 
 var APP_VERSION='';
-var APP_VER_NO=60;
+var APP_VER_NO=61;
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
 var APP_NEW=[
+  ['💬','Geri bildirim','Ayarlar\'dan konu ve mesaj yazıp yöneticiye gönderebilirsin.'],
   ['🎨','Takım amblemi','Takım kurucusu takımına 12 amblemden birini seçebilir. Amblem takım listelerinde ve ligde görünür.'],
   ['🏆','Şampiyonluk geçmişi','Her hafta birinci olan takım kaydedilir. Lig ekranında geçmiş şampiyonları, takım adında da kazandığı kupa sayısını görebilirsin.'],
   ['📨','Katılma isteği bildirimi','Takımının kurucusuysan yeni katılma isteği geldiğinde uygulama uyarır. Bildirim için uygulamayı açık tutman yeterli.'],
@@ -5427,6 +5438,23 @@ function showUpdSheet(){
 }
 function renderNews(){var el=$('#newsBox');if(!el)return;el.innerHTML='<b>🆕 Yenilikler · v'+APP_VER_NO+'</b><ul style="padding-left:18px;margin:6px 0">'+APP_NEW.map(function(c){return '<li style="margin-bottom:3px">'+c[0]+' <b>'+c[1]+'</b>: '+c[2]+'</li>'}).join('')+'</ul>'}
 renderNews();
+var appVerEl=$('#appVerFoot');if(appVerEl)appVerEl.textContent='Hamam Böceği · v'+APP_VER_NO;
+/* Geri bildirim: kullanıcı → yönetici (Supabase feedback_submit) */
+if($('#fbSend'))$('#fbSend').onclick=function(){
+  var s=($('#fbSubj').value||'').trim(),m=($('#fbMsg').value||'').trim(),st=$('#fbStatus'),btn=$('#fbSend');
+  if(!s){st.textContent='Lütfen bir konu yaz.';return}
+  if(m.length<5){st.textContent='Mesaj en az 5 karakter olmalı.';return}
+  if(!LB_CFG.url||navigator.onLine===false){st.textContent='Göndermek için internet bağlantısı gerekli.';return}
+  btn.disabled=true;st.textContent='Gönderiliyor…';
+  fetch(LB_CFG.url+'/rest/v1/rpc/feedback_submit',{method:'POST',headers:lbHeaders(),body:JSON.stringify({f_subject:s,f_message:m,f_name:lbName()||'',f_uid:lbUid()})})
+    .then(function(r){return r.text().then(function(t){
+      var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok||(j&&j.ok===false))throw new Error((j&&(j.message||j.err))||('HTTP '+r.status));
+      return j})})
+    .then(function(){$('#fbSubj').value='';$('#fbMsg').value='';st.textContent='✅ Teşekkürler, mesajın iletildi.';toast('💬 Mesaj gönderildi')})
+    .catch(function(e){st.textContent='❌ '+(e instanceof TypeError?'İnternet bağlantısı yok':e.message)})
+    .then(function(){btn.disabled=false});
+};
 function checkAppUpdate(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
   var seen=null;try{seen=localStorage.getItem('hb-app-ver')}catch(e){}
@@ -6198,9 +6226,11 @@ function admSetMode(m,noRender){
   $('#admModeScores').classList.toggle('pri',m==='scores');
   $('#admModeAcc').classList.toggle('pri',m==='acc');
   $('#admModeTeams').classList.toggle('pri',m==='teams');
+  $('#admModeFb').classList.toggle('pri',m==='fb');
   if(!noRender)admRender();
 }
 function admLoad(){if(admMode==='teams'){admTeamsLoad();return}
+  if(admMode==='fb'){admFbLoad();return}
   $('#admCountLbl').textContent='Yükleniyor…';
   admRpc('admin_presence').then(function(j){admSeen={};(j.rows||[]).forEach(function(r){admSeen[r.uid]=r.last_seen})},function(){admSeen={}})
     .then(function(){return admRpc('admin_list')})
@@ -6215,6 +6245,7 @@ function admFail(e){toast('❌ '+e.message)}
 
 function admKey(r){return r.uid?('u:'+r.uid):('n:'+r.username)}
 function admRender(){if(admMode==='teams'){admTeamsRender();return}
+  if(admMode==='fb'){admFbRender();return}
   var g=$('#admGameSel').value,q=($('#admSearch').value||'').toLowerCase().trim();
   function hit(r){return !q||String(r.username).toLowerCase().indexOf(q)>=0||String(r.uid||'').toLowerCase().indexOf(q)>=0}
   var html='';
@@ -6277,6 +6308,7 @@ function admNameCheck(v){return (v.length<2||v.length>14)?'2–14 karakter olmal
 $('#admList').onclick=function(e){
   var b=e.target.closest('button');if(!b||!b.dataset.a)return;
   if(admMode==='teams'){admTeamClick(b);return}
+  if(admMode==='fb'){if(b.dataset.a==='fbdel')admRpc('admin_feedback_delete',{fid:Number(b.dataset.id)}).then(function(){admDone('🗑️ Mesaj silindi')}).catch(admFail);return}
   var it=admView[+b.dataset.i];if(!it)return;var a=b.dataset.a;
   if(a==='score'){
     admAsk('Skoru düzenle',it.username+' · '+(LB_GAMES[it.game]||it.game),it.score,'🎯',true,function(v){
@@ -6321,6 +6353,28 @@ $('#admPassChange').onclick=function(){
 $('#admModeScores').onclick=function(){admSetMode('scores')};
 $('#admModeAcc').onclick=function(){admSetMode('acc')};
 $('#admModeTeams').onclick=function(){admSetMode('teams');admLoad()};
+$('#admModeFb').onclick=function(){admSetMode('fb');admLoad()};
+
+/* ---------- Yönetici: geri bildirim kutusu ---------- */
+var admFbRows=[];
+function admFbLoad(){
+  $('#admCountLbl').textContent='Yükleniyor…';
+  admRpc('admin_feedback_list').then(function(j){admFbRows=j.rows||[];admFbRender()}).catch(function(e){
+    $('#admCountLbl').textContent='Hata';
+    $('#admList').innerHTML='<li class="empty">'+escapeHtml(e.message)+'</li>';
+  });
+}
+function admFbRender(){
+  $('#admCountLbl').textContent='Geri bildirimler ('+admFbRows.length+')';
+  $('#admList').innerHTML=admFbRows.map(function(r){
+    var d=r.created_at?new Date(r.created_at).toLocaleString('tr-TR'):'';
+    return '<li class="item" style="flex-direction:column;align-items:stretch;gap:6px">'+
+      '<div><b style="font-size:14px;display:block">💬 '+escapeHtml(r.subject)+'</b>'+
+      '<span style="font-size:11px;color:var(--muted)">👤 '+escapeHtml(r.name||'isimsiz')+' · '+escapeHtml(String(r.uid||'').slice(0,10))+' · '+d+'</span></div>'+
+      '<div style="font-size:13px;white-space:pre-wrap;word-break:break-word">'+escapeHtml(r.message)+'</div>'+
+      '<div><button type="button" class="btn dng" style="padding:4px 8px;font-size:11.5px" data-a="fbdel" data-id="'+escapeHtml(String(r.id))+'">🗑️ Sil</button></div></li>';
+  }).join('')||'<li class="empty">Geri bildirim yok.</li>';
+}
 $('#admGameSel').onchange=admRender;
 $('#admSearch').oninput=admRender;
 $('#admRefreshBtn').onclick=admLoad;
