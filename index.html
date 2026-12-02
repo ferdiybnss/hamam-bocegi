@@ -861,12 +861,13 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   </div>
 </div>
 <div class="tour" id="lbSheet" hidden role="dialog" aria-modal="true" aria-labelledby="lbT" style="z-index:85">
-  <div class="tcard" style="max-width:420px;max-height:90vh;overflow:auto">
+  <div class="tcard" style="max-width:420px;max-height:90vh;overflow:auto"><style>.lbc{list-style:none;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 12px;margin:0 0 6px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}.lbc b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.lbr{min-width:34px;text-align:center;font:800 14px var(--f-display)}.lbs{font:800 17px var(--f-display);color:var(--accent)}.lbc.me{border-color:#a78bfa;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(236,72,153,.25));animation:arP 1.8s infinite}.lbc.t1{border-color:#fbbf24}.lbc.t2{border-color:#cbd5e1}.lbc.t3{border-color:#f97316}</style>
     <div class="tic">🏅</div>
     <h3 id="lbT"><span id="lbTitle">Sıralama</span></h3>
     <select id="lbGame" style="width:100%;margin:4px 0 8px;padding:7px 10px;border-radius:10px;font-size:13px"></select>
+    <div class="two" style="margin:0 0 8px"><button type="button" class="btn pri" id="lbDay">📅 Bugün</button><button type="button" class="btn" id="lbAll">🏆 Tüm zamanlar</button></div>
     <p id="lbInfo" class="sub" style="min-height:18px;margin:0 0 6px"></p>
-    <ol id="lbList" style="text-align:left;padding-left:26px;margin:0 0 8px;max-height:44vh;overflow:auto"></ol>
+    <ol id="lbList" style="padding:0;margin:0 0 8px;max-height:44vh;overflow:auto"></ol>
     <p class="sub" style="margin:0 0 8px"><span id="lbMe"></span> <button class="btn" id="lbRename" style="padding:4px 10px;font-size:13px">Adımı değiştir</button></p>
     <div class="trow"><button class="btn pri" id="lbClose">Kapat</button></div>
   </div>
@@ -1227,7 +1228,12 @@ function mmss(x){x=Math.max(0,Math.floor(x));return pad(Math.floor(x/60))+':'+pa
 function renderToday(){
   var k=dk(new Date()),c=calc(k),tg=target(k),lim=brkTarget(k),dead=c.brk>lim;
   setHtml($('#todayStats'),statsHtml(k));
-  var est=(c.firstIn!==null&&tg)?(c.lastOut!==null?clk(c.lastOut):clk(c.firstIn+tg+c.brk)):'--:--';
+  var dayB=block(pd(k).getDay()),endSec=(dayB&&dayB.on)?toSec(dayB.end):0;
+  var est='--:--';
+  if(c.firstIn!==null&&tg){
+    if(c.lastOut!==null)est=clk(c.lastOut);
+    else est=clk(Math.max(c.firstIn+tg+c.brk,endSec));
+  }
   setHtml($('#todayExtra'),stat('Geçen süre',c.firstIn!==null?hms(c.work):'00:00:00')+stat('Tahmini çıkış',est));
   var bt,bc;
   if(dead){bt='🆘 Adam ölüyor!';bc='dead'}
@@ -1330,7 +1336,7 @@ function playSlot(k,ovr){
   g.gain.setValueAtTime(1,t+Math.max(.03,len-.05));g.gain.linearRampToValueAtTime(.0001,t+len);
   src.connect(g);g.connect(c.destination);src.start(t,st,len);curSrc=src;return true}
 function playClip(k){return playSlot(k)}
-function lingoVid(n){try{if(!soundOn())return;if(!isAslan()&&!VID2BUF&&!UP.vid2&&(n||0)<8){loadVid2();setTimeout(function(){lingoVid((n||0)+1)},500);return}playSlot('vid2',[3,10])}catch(e){}}
+function lingoVid(n){try{if(!soundOn()||!lingoSnd())return;if(!isAslan()&&!VID2BUF&&!UP.vid2&&(n||0)<8){loadVid2();setTimeout(function(){lingoVid((n||0)+1)},500);return}playSlot('vid2',[3,10])}catch(e){}}
 /* Aslan modunda tüm sesler: kendi aslan sesi yüklüyse o, yoksa videodan çıkarılmış kükreme */
 function playLionRoar(){
   if(!isAslan())return false;
@@ -2594,12 +2600,12 @@ function vArm(id){
 }
 function vTimer(rep){
   return function(f,ms){
-    if(typeof f!=='function'||!gameIsOpen())return _st.apply(null,arguments);
+    if(typeof f!=='function'||!gameIsOpen())return (rep?_si:_st).apply(null,arguments);
     var id=++GP.id,m=Math.max(0,+ms||0);
     GP.v[id]={f:f,ms:m,left:m,rep:rep,a:[].slice.call(arguments,2)};vArm(id);return id;
   };
 }
-window.setTimeout=vTimer(false);window.setInterval=vTimer(true);
+var _si=window.setInterval.bind(window);window.setTimeout=vTimer(false);window.setInterval=vTimer(true);
 window.clearTimeout=window.clearInterval=function(id){var e=GP.v[id];if(e){_ct(e.h);delete GP.v[id]}else _ct(id)};
 window.requestAnimationFrame=function(f){
   if(!gameIsOpen())return _raf(f);
@@ -3233,19 +3239,37 @@ function lingoDiffUI(){
   }).join('');
 }
 function lstat(){try{return JSON.parse(lsGet('hb-lingo'))||{p:0,w:0,s:0}}catch(e){return{p:0,w:0,s:0}}}
+/* Çözülen kelimeler konu adına göre kalıcı saklanır; oyundan çıkıp girince de havuza geri gelmez */
+function lingoSolvedAll(){try{return JSON.parse(lsGet('hb-lingo-solved'))||{}}catch(e){return{}}}
+function lingoSolved(t){return lingoSolvedAll()[t.n]||[]}
+function lingoMarkSolved(t,w){
+  var all=lingoSolvedAll(),list=all[t.n]||[];
+  if(list.indexOf(w)<0)list.push(w);
+  var every=t.k.concat(t.o,t.z).filter(function(x,i,a){return a.indexOf(x)===i});
+  all[t.n]=every.every(function(x){return list.indexOf(x)>=0})?[]:list;
+  lsSet('hb-lingo-solved',JSON.stringify(all));
+}
 function lingoPool(){var t=lingoTopic();var P=(LG.diff==='kolay'?t.k:LG.diff==='zor'?t.z:t.o)||[];
   if(P.length<5){P=P.concat(t.k,t.o,t.z).filter(function(w,i,a){return a.indexOf(w)===i})}
-  return P}
+  var sv=lingoSolved(t);
+  var Q=P.filter(function(w){return sv.indexOf(w)<0});
+  if(!Q.length){var all=t.k.concat(t.o,t.z).filter(function(w,i,a){return a.indexOf(w)===i});Q=all.filter(function(w){return sv.indexOf(w)<0})}
+  return Q.length?Q:P}
 function pickRandomWord(){
   var P=lingoPool();var w;do{w=P[Math.floor(Math.random()*P.length)]}while(w===LG.lastWord&&P.length>1);
   LG.lastWord=w;return w;
 }
 function evalG(g,t){var r=['n','n','n','n','n'],cnt={},i,j;for(i=0;i<5;i++){if(g[i]===t[i])r[i]='g';else cnt[t[i]]=(cnt[t[i]]||0)+1}
   for(j=0;j<5;j++){if(r[j]!=='g'&&cnt[g[j]]>0){r[j]='y';cnt[g[j]]--}}return r}
+function lingoSnd(){return lsGet('hb-lingo-snd')==='1'}
+function lingoSndUI(){var b=$('#lSnd');if(b)b.textContent=lingoSnd()?'🔊 Ses açık':'🔇 Ses kapalı'}
+function lingoVoice(kind,banner,icon){if(lingoSnd())gameVoice(kind,banner,icon);else if(banner)showSpeech(banner,icon||'🔤')}
+function lPop(a1,b1,c1,d1){if(lingoSnd())synthPop(a1,b1,c1,d1)}
+function lingoAutoNext(){clearTimeout(LG.nextT);LG.nextT=setTimeout(function(){if(gameIsOpen())lingoNew()},LG.won?1500:2600)}
 function lingoOpen(){
   openGame('🔤 Lingo',
     '<div class="ltopic" id="lTopic" style="text-align:center;font:800 16px/1.3 system-ui,sans-serif;padding:8px 10px;margin:0 0 8px;border-radius:12px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4)"></div>'+
-    '<div style="text-align:center;margin:-2px 0 8px"><select id="lTopicSel" aria-label="Konu seç" style="max-width:100%;padding:6px 10px;border-radius:10px"></select></div>'+
+    '<div style="text-align:center;margin:-2px 0 8px"><select id="lTopicSel" aria-label="Konu seç" style="max-width:100%;padding:6px 10px;border-radius:10px"></select> <button type="button" class="btn" id="lSnd" style="padding:5px 9px;font-size:12px"></button></div>'+
     '<p class="lsub" id="lSub"></p>'+
     '<div class="lgrid" id="lGrid"></div>'+
     '<div class="lmsg" id="lMsg"></div>'+
@@ -3255,7 +3279,9 @@ function lingoOpen(){
   $('#gameOv').classList.add('lingo-mode');
   lingoTopicUI();
   $('#lTopicSel').onchange=function(){lsSet('hb-lingo-topic',this.value);lingoNew();lingoTopicUI()};
-  $('#gBody').onpointerdown=function(e){if(e.target.closest('[data-k],#lNew,[data-diff]')){e.preventDefault();lingoClick(e)}};
+  $('#lSnd').onclick=function(){lsSet('hb-lingo-snd',lingoSnd()?'0':'1');lingoSndUI();if(lingoSnd()){unlockAudio();lingoVid(0)}};
+  lingoSndUI();
+  $('#gBody').onpointerdown=function(e){if(e.target.closest('[data-k],[data-diff]')){e.preventDefault();lingoClick(e)}};
   var onKey=function(e){
     if($('#gameOv').hidden||!$('#lGrid')||(e.target&&e.target.tagName==='SELECT'))return;
     if(e.key==='Backspace'){lingoInput('SİL');return}
@@ -3264,10 +3290,11 @@ function lingoOpen(){
     if(/^[A-ZÇĞİÖŞÜ]$/.test(ch))lingoInput(ch);
   };
   document.addEventListener('keydown',onKey);
-  activeGameStop=function(){document.removeEventListener('keydown',onKey);$('#gBody').onpointerdown=null};
+  activeGameStop=function(){document.removeEventListener('keydown',onKey);$('#gBody').onpointerdown=null;clearTimeout(LG.nextT)};
   lingoNew();lingoVid(0);
 }
 function lingoNew(){
+  clearTimeout(LG.nextT);
   LG.t=pickRandomWord();LG.rows=[];LG.cur='';LG.over=false;LG.won=false;LG.popRow=-1;LG.badRow=-1;LG.errMsg='';LG.maxRows=LDIFF[LG.diff].rows;
   /* Türkçe Telefon Q Klavye Dizilimi + Sol GİR + Sağ Silme (⌫) Tuşu */
   var kb='';
@@ -3305,33 +3332,33 @@ function lingoRender(){
   }else{
     msgEl.textContent='';
   }
-  $('#lEnd').innerHTML='<button type="button" class="btn '+(LG.over?'pri':'')+'" id="lNew">🔄 Yeni Kelime</button>';
+  $('#lEnd').innerHTML=LG.over?'<span class="lsub">⏭ Sonraki kelime geliyor…</span>':'';
   var x=lstat();$('#lSt').textContent='Oynanan '+x.p+' · Kazanılan '+x.w+' · Seri '+x.s;
 }
 function lingoInput(key){
   if(LG.over)return;
   LG.errMsg='';
-  if(key==='SİL'){if(LG.cur.length){LG.cur=LG.cur.slice(0,-1);synthPop(360,260,.05,'sine');lingoRender()}return}
+  if(key==='SİL'){if(LG.cur.length){LG.cur=LG.cur.slice(0,-1);lPop(360,260,.05,'sine');lingoRender()}return}
   if(key==='GİR'){
     if(LG.cur.length<5){
       LG.badRow=LG.rows.length;LG.errMsg='⚠️ 5 harfli bir kelime girin!';
-      synthPop(220,140,.14,'sawtooth');lingoRender();return;
+      lPop(220,140,.14,'sawtooth');lingoRender();return;
     }
     if(!LW_SET.has(LG.cur)){
       LG.badRow=LG.rows.length;LG.errMsg='❌ "'+LG.cur+'" kütüphanede yok!';
-      synthPop(220,140,.18,'sawtooth');lingoRender();return;
+      lPop(220,140,.18,'sawtooth');lingoRender();return;
     }
     LG.rows.push({w:LG.cur});LG.cur='';var last=LG.rows[LG.rows.length-1].w;
     if(last===LG.t||LG.rows.length===LG.maxRows){LG.over=true;LG.won=last===LG.t;var x=lstat();x.p++;
-      if(LG.won){x.w++;x.s++;gameVoice('lululu','Lülülü! Kelimeyi bildin! 🎉','🥳')}
-      else{x.s=0;gameVoice('aaaaa','Aaaaa! Kelime: '+LG.t,'😱')}
+      if(LG.won){x.w++;x.s++;lingoMarkSolved(lingoTopic(),LG.t);lingoVoice('lululu','Lülülü! Kelimeyi bildin! 🎉','🥳')}
+      else{x.s=0;lingoVoice('aaaaa','Aaaaa! Kelime: '+LG.t,'😱')}
       lsSet('hb-lingo',JSON.stringify(x));lbSubmit('lingo',x.w)}
-    else{synthPop(480,620,.08,'triangle')}
+    else{lPop(480,620,.08,'triangle')}
+    if(LG.over)lingoAutoNext();
     lingoRender();return}
-  if(LG.cur.length<5){LG.cur+=key;LG.popRow=LG.rows.length;synthPop(520,680,.05,'sine');lingoRender()}
+  if(LG.cur.length<5){LG.cur+=key;LG.popRow=LG.rows.length;lPop(520,680,.05,'sine');lingoRender()}
 }
 function lingoClick(e){
-  if(e.target.closest('#lNew')){lingoNew();return}
   var dd=e.target.closest('[data-diff]');
   if(dd){LG.diff=dd.dataset.diff;lsSet('hb-lingo-diff',LG.diff);lingoNew();return}
   var k=e.target.closest('[data-k]');if(!k)return;
@@ -4907,11 +4934,35 @@ function lbName(){var n=(S.settings&&S.settings.username)||'';if(!n){n=devGet('u
 var uidSaved=false;
 function lbUid(){if(!S.settings.uid){S.settings.uid=devGet('uid')||(Math.random().toString(36).slice(2)+Date.now().toString(36));save()}if(!uidSaved){uidSaved=true;devSet('uid',S.settings.uid)}return S.settings.uid}
 function lbHeaders(){return {'apikey':LB_CFG.key,'Authorization':'Bearer '+LB_CFG.key,'Content-Type':'application/json','x-uid':lbUid()}}
+/* Skorlar: internet yoksa oyun başına en iyi skor cihazda kuyruğa alınır, bağlanınca gönderilir */
+function lbQueue(){try{return JSON.parse(lsGet('hb-lb-q'))||{}}catch(e){return{}}}
+function lbSend(g,s){
+  return fetch(LB_CFG.url+'/rest/v1/scores',{method:'POST',headers:Object.assign(lbHeaders(),{'Prefer':'return=minimal'}),
+    body:JSON.stringify({username:lbName(),game:g,score:s,uid:lbUid()})}).then(function(r){if(!r.ok)throw new Error('http')});
+}
+function lbEnqueue(g,s){var q=lbQueue();q[g]=Math.max(q[g]||0,s);lsSet('hb-lb-q',JSON.stringify(q))}
+function lbFlush(){
+  if(!LB_CFG.url||!lbName()||lbBadName(lbName())||navigator.onLine===false)return;
+  var q=lbQueue();
+  Object.keys(q).forEach(function(g){
+    var sent=q[g];
+    lbSend(g,sent).then(function(){var c=lbQueue();if(c[g]===sent)delete c[g];lsSet('hb-lb-q',JSON.stringify(c))}).catch(function(){});
+  });
+}
 function lbSubmit(g,score){
   try{if(score>0&&g!=='pquiz')arenaMark(g)}catch(e){}
-  if(!LB_CFG.url||!lbName()||!(score>0)||lbBadName(lbName()))return;
-  try{fetch(LB_CFG.url+'/rest/v1/scores',{method:'POST',headers:Object.assign(lbHeaders(),{'Prefer':'return=minimal'}),
-    body:JSON.stringify({username:lbName(),game:g,score:Math.round(score),uid:lbUid()})}).catch(function(){})}catch(e){}}
+  if(!(score>0))return;
+  var rec=Math.round(score);
+  if(!LB_CFG.url||!lbName()||lbBadName(lbName())||navigator.onLine===false){lbEnqueue(g,rec);return}
+  lbSend(g,rec).catch(function(){lbEnqueue(g,rec)});
+}
+function lbTouch(){
+  if(!LB_CFG.url||!lbName()||navigator.onLine===false)return;
+  fetch(LB_CFG.url+'/rest/v1/rpc/presence_touch',{method:'POST',headers:lbHeaders(),body:JSON.stringify({u_uid:lbUid(),u_name:lbName()})}).catch(function(){});
+}
+window.addEventListener('online',function(){lbFlush();lbTouch()});
+setTimeout(function(){lbFlush();lbTouch()},4000);
+setInterval(lbTouch,300000);
 function lbRenameRemote(oldName,newName){if(!LB_CFG.url||!oldName||oldName===newName)return;
   try{fetch(LB_CFG.url+'/rest/v1/scores?uid=eq.'+encodeURIComponent(lbUid()),{method:'PATCH',headers:Object.assign(lbHeaders(),{'Prefer':'return=minimal'}),body:JSON.stringify({username:newName})}).catch(function(){})}catch(e){}}
 function lbLocalBest(g){
@@ -4930,6 +4981,7 @@ function nameSave(){var v=($('#nmIn').value||'').trim().replace(/\s+/g,' ');
 $('#nmOk').onclick=nameSave;
 $('#nmIn').onkeydown=function(e){if(e.key==='Enter')nameSave()};
 function lbOpen(g){
+  lbFlush();
   var sel=$('#lbGame');if(!sel.options.length)sel.innerHTML=Object.keys(LB_GAMES).map(function(k){return '<option value="'+k+'">'+LB_GAMES[k]+'</option>'}).join('');
   if(g&&LB_GAMES[g])sel.value=g;
   $('#lbTitle').textContent='🏅 '+(LB_GAMES[sel.value]||'Sıralama');
@@ -4937,31 +4989,43 @@ function lbOpen(g){
   lbRender();
   if($('#lbSheet').hidden)open('#lbSheet');
 }
+var LB_PER='day';
+function lbCard(rank,name,score,me){
+  var medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'#'+rank;
+  return '<li class="lbc'+(me?' me':'')+(rank<=3?' t'+rank:'')+'"><span class="lbr">'+medal+'</span><b>'+escapeHtml(name)+'</b><span class="lbs">'+score+'</span></li>';
+}
 function lbRender(){
   var g=$('#lbGame').value,list=$('#lbList'),me=lbName();
   $('#lbTitle').textContent='🏅 '+(LB_GAMES[g]||'Sıralama');
-  if(!LB_CFG.url){
-    $('#lbInfo').textContent='Çevrimiçi sıralama henüz bağlı değil. Şimdilik sadece bu cihazdaki en iyi skor görünüyor.';
-    list.innerHTML='<li>'+escapeHtml(me||'Sen')+' — '+lbLocalBest(g)+' (bu cihaz)</li>';return}
+  $('#lbMe').textContent=me?'Adın: '+me:'Henüz adın yok.';
+  $('#lbDay').classList.toggle('pri',LB_PER==='day');
+  $('#lbAll').classList.toggle('pri',LB_PER==='all');
+  if(!LB_CFG.url||navigator.onLine===false){
+    $('#lbInfo').textContent=LB_CFG.url?'İnternet yok. Bu cihazdaki en iyi skor görünüyor; bağlanınca sıralama yüklenir.':'Çevrimiçi sıralama henüz bağlı değil. Şimdilik sadece bu cihazdaki en iyi skor görünüyor.';
+    list.innerHTML=lbCard(1,me||'Sen',lbLocalBest(g),true);return;
+  }
   $('#lbInfo').textContent='Yükleniyor…';list.innerHTML='';
-  var tok=++LB_TOK,best={},off=0;
+  var tok=++LB_TOK,best={},off=0,since=new Date();since.setHours(0,0,0,0);
+  var extra=LB_PER==='day'?'&created_at=gte.'+encodeURIComponent(since.toISOString()):'';
   function page(){
-    return fetch(LB_CFG.url+'/rest/v1/scores?game=eq.'+encodeURIComponent(g)+'&select=username,score&order=score.desc&limit=1000&offset='+off,{headers:lbHeaders()})
+    return fetch(LB_CFG.url+'/rest/v1/scores?game=eq.'+encodeURIComponent(g)+'&select=username,score&order=score.desc&limit=1000&offset='+off+extra,{headers:lbHeaders()})
       .then(function(r){if(!r.ok)throw new Error('http');return r.json()})
       .then(function(rows){
         rows.forEach(function(r){if(!best[r.username]||r.score>best[r.username])best[r.username]=r.score});
         off+=rows.length;
-        if(rows.length>0&&Object.keys(best).length<20&&off<30000)return page()})}
+        if(rows.length===1000&&Object.keys(best).length<20&&off<30000)return page()})}
   page().then(function(){
-      if(tok!==LB_TOK)return;
-      var top=Object.keys(best).map(function(u){return {u:u,s:best[u]}}).sort(function(a,b){return b.s-a.s}).slice(0,20);
-      $('#lbInfo').textContent=top.length?'En iyi '+top.length+' oyuncu':'Bu oyunda henüz skor yok. İlk sen ol!';
-      list.innerHTML=top.map(function(r){return '<li'+(r.u===me?' style="font-weight:800;color:var(--accent)"':'')+'>'+escapeHtml(r.u)+' — '+r.s+'</li>'}).join('');
-    })
-    .catch(function(){if(tok===LB_TOK)$('#lbInfo').textContent='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'});
+    if(tok!==LB_TOK)return;
+    var top=Object.keys(best).map(function(u){return {u:u,s:best[u]}}).sort(function(a,b){return b.s-a.s}).slice(0,20);
+    var note=LB_PER==='day'?'Bugünün sıralaması · 00.00\'da sıfırlanır':'Tüm zamanların sıralaması';
+    $('#lbInfo').textContent=top.length?note:(LB_PER==='day'?'Bugün henüz skor yok. İlk sen ol!':'Bu oyunda henüz skor yok. İlk sen ol!');
+    list.innerHTML=top.map(function(r,i){return lbCard(i+1,r.u,r.s,r.u===me)}).join('');
+  }).catch(function(){if(tok===LB_TOK)$('#lbInfo').textContent='Sıralama yüklenemedi. İnternet bağlantını kontrol et.'});
 }
 var LB_TOK=0;
 $('#lbGame').onchange=lbRender;
+$('#lbDay').onclick=function(){LB_PER='day';lbRender()};
+$('#lbAll').onclick=function(){LB_PER='all';lbRender()};
 $('#lbClose').onclick=function(){close('#lbSheet')};
 $('#lbRename').onclick=function(){nameAsk()};
 setTimeout(function tryName(){
@@ -5138,32 +5202,29 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 });
 
 
-var APP_VERSION='2026-11-30-v55';
-var APP_VER_NO=55;
+var APP_VERSION='';
+var APP_VER_NO=57;
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
-var APP_NEW=[['🚁','Drone Teslimat','Yeni oyun: parmağınla uç, paket topla, kuş ve bulutlardan kaç.'],['🔑','Gizli Kapı','4 farklı oyunda skor yap, Piksel Arena açılsın; orada uygulamayı telefona da ekleyebilirsin.'],['🧠','Dini Bilgi Yarışması','120 soru, 10 soruluk turlar, seri bonusu ve genel sıralama.'],['📐','Su Terazisi','Yeni Dikey ve Yatay terazi modları.']];
-var APP_CHANGES=[
-  'Yeni: Drone Teslimat oyunu, Piksel Arena gizli kapısı, Dini Bilgi turları ve sıralaması, Dikey/Yatay terazi.',
-  'Araçlar: 📐 Su Terazisi eklendi (telefonu düz koy, baloncuk ortadaysa yüzey terazidedir).',
-  'Böceğe dokununca yeni video sesi (duktur duktur lülülülü) de çalıyor; başlangıç ve bitiş saniyesi Ayarlar > Sesler bölümünden değiştirilebilir.',
-  'Her telefon bir kez kaydolur: kullanıcı adın ve hesabın bu cihaza bağlı kalır, adı değiştirsen de aynı kayıt güncellenir.',
-  'Genel iyileştirmeler ve hata düzeltmeleri.',
-  'Geri tuşu: oyunda geri basınca oyun listesine, sekmelerde bir önceki menüye döner.',
-  'Oyun listesinde 🏅 Genel Sıralama düğmesi var.',
-  'Sıralama ekranından "Adımı değiştir" artık çalışıyor (ad penceresi üstte açılıyor).',
-  'Karakterin yanında 💧 su damlası: bugünkü bardak sayını gösterir, +1 ve geri al yapar.',
-  'Su İçme Hatırlatıcı: aç/kapa, dakika ayarı, 5 mod (klasik, karakter sesi, aslan kükremesi, meydan okuma, sessiz).',
-  'Adını değiştirince eski skorların da yeni adla güncelleniyor (yeni skorlar için).',
-  'Kullanıcı adında uygunsuz kelimeler kabul edilmiyor. Sıralama tablosuna uygunsuz adla skor gönderilmiyor.',
-  'Sıralama artık sadece oyunun içinden açılıyor (🏅 Bu oyunun sıralaması).',
-  'Sıralama her oyunun kendi ekranında: oyun içinde 🏅 Bu oyunun sıralaması düğmesi var.',
-  'Kullanıcı adı: uygulamaya girince bir ad seçiyorsun. Oyunların skorları 🏅 Sıralama tablosunda (çevrimiçi bağlanınca herkes için).',
-  'Lingo: her konuda kolay, orta ve zor kelimeler var. Zorluk seviyesi kelime havuzunu da değiştiriyor. Konuyu da elle seçebilirsiniz.',
-  'Lingo: konu artık her gün otomatik değişiyor ya da listeden kendiniz seçebilirsiniz. 18 konu, 190 kelime. Her gün başka bir konu geliyor (denizcilik, havacılık, tarım, müzik, tıp, tarih…), bugünün konusu en üstte yazıyor.',
-  'Oyunlar uzadı: rakibi geçtikten sonra da oyun devam ediyor. Mayın Tarlası kazanınca bir sonraki tarla açılıyor.',
-  'Yeni oyunlar: Zamanlama Kulesi ve Mayın Tarlası. Yılan ve Tetris geliştirildi.',
-  'Rakipli lig sistemi: Böcek Yarışı, Hafıza Yürüyüşü, Yılan, Tetris.'
+var APP_NEW=[
+  ['🕒','Namaz sayacı','Sıradaki vaktin kalan süresi her saniye dakika ve saniye olarak güncellenir.'],
+  ['🏅','Günlük ve genel sıralama','Her oyunda Bugün ve Tüm zamanlar sıralaması var. Bugünkü sıralama her gece 00.00\'da sıfırlanır.'],
+  ['🔤','Lingo','Kelimeyi bilince sonraki kelime otomatik gelir. Ses varsayılan olarak kapalı; 🔇 düğmesiyle açabilirsin.'],
+  ['📴','İnternetsiz oyun','İnternet yokken de oyunlar açılıp oynanır. Skorlar internet gelince otomatik gönderilir.'],
+  ['🧕','Başörtü geri geldi','Karakter özelleştirmede 🧕 Başörtü seçeneği var, rengini de değiştirebilirsin.']
 ];
+var APP_CHANGES=[
+  'Namaz sayacı her saniye dakika ve saniye olarak güncellenir.',
+  'Her oyunda Bugün ve Tüm zamanlar sıralaması var (bugünkü sıralama gece 00.00\'da sıfırlanır).',
+  'Lingo: kelime bilinince sonraki kelime otomatik gelir; ses varsayılan kapalı.',
+  'İnternetsiz oyun: internet yokken oyunlar açılır, skorlar bağlanınca gönderilir.',
+  'Oyunlar ekrana sığdı; oyun içinde ⏸ ile bekletip devam edebilirsin.',
+  'Başörtü geri geldi (rengi seçilebilir).',
+  'Tahmini çıkış saati hafta içi 18:00, cumartesi 14:00\'ten önce görünmez.',
+  'Lingo: çözülen kelime aynı konuda bir daha çıkmaz.',
+  'Yukarıdan aşağı çekince açılan Molaya çık paneli isteğe bağlı: Ayarlar › Bildirim\'den açılır.',
+  'Araçlar: 📐 Su Terazisi ve 🏅 Genel Sıralama.'
+];
+APP_VERSION='n'+(function(x){var h=5381;for(var i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return h.toString(36)})(JSON.stringify([APP_NEW,APP_CHANGES]));
 function syncToolsTabVisibility(){
   var on=!!(S.settings&&S.settings.toolsTab===true);
   var b=$('#tabBtnTools');if(b)b.hidden=!on;
@@ -5214,6 +5275,7 @@ function syncPrayerTabVisibility(){
     switchTab('today');
   }
 }
+function leftTxt(x){x=Math.max(0,Math.floor(x));var h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60;return (h?h+' sa ':'')+pad(m)+' dk '+pad(q)+' sn'}
 function renderPrayerTab(){
   var city=S.settings.prayerCity||'İstanbul';
   if($('#prayerCityQuick')&&$('#prayerCityQuick').value!==city)$('#prayerCityQuick').value=city;
@@ -5262,7 +5324,7 @@ function renderPrayerTab(){
     lastAutoVakitKey=activeVakitKey;
     if(VAKIT_AUTO_QUOTES[activeVakitKey])setTxt($('#sofiQuote'),VAKIT_AUTO_QUOTES[activeVakitKey]);
   }
-  setTxt($('#pCountdown'),hms(remSec));
+  setTxt($('#pCountdown'),leftTxt(remSec));
   var pct=Math.max(4,Math.min(100,Math.round((1-remSec/Math.max(1,spanSec))*100)));
   if($('#pProgBar'))$('#pProgBar').style.width=pct+'%';
   var listHtml=rows.map(function(r,idx){
@@ -5557,7 +5619,7 @@ if(!isStandaloneMode()&&lsGet('hb-install-guide-seen')!=='1'){
   gateCheck();
 }
 /* ---------- YÖNETİCİ PANELİ (parola sunucuda doğrulanır) ---------- */
-var admPw='',admRows=[],admView=[],admMode='scores';
+var admPw='',admRows=[],admView=[],admMode='scores',admSeen={};
 
 $('#gmLbAllBtn').onclick=function(){lbOpen(LB_CUR&&LB_GAMES[LB_CUR]?LB_CUR:'lingo')};
 
@@ -5612,11 +5674,14 @@ function admSetMode(m,noRender){
 }
 function admLoad(){
   $('#admCountLbl').textContent='Yükleniyor…';
-  admRpc('admin_list').then(function(j){admRows=j.rows||[];admRender()}).catch(function(e){
-    $('#admCountLbl').textContent='Hata';
-    $('#admList').innerHTML='<li class="empty">'+escapeHtml(e.message)+'</li>';
-  });
+  admRpc('admin_presence').then(function(j){admSeen={};(j.rows||[]).forEach(function(r){admSeen[r.uid]=r.last_seen})},function(){admSeen={}})
+    .then(function(){return admRpc('admin_list')})
+    .then(function(j){admRows=j.rows||[];admRender()}).catch(function(e){
+      $('#admCountLbl').textContent='Hata';
+      $('#admList').innerHTML='<li class="empty">'+escapeHtml(e.message)+'</li>';
+    });
 }
+function admHour(t){if(!t)return'—';var d=new Date(t);if(isNaN(d))return'—';return d.toLocaleDateString('tr-TR')+' '+pad(d.getHours())+':00'}
 function admDone(msg){toast(msg);admLoad();if(!$('#lbSheet').hidden)lbRender();CMP_CACHE={}}
 function admFail(e){toast('❌ '+e.message)}
 
@@ -5645,8 +5710,8 @@ function admRender(){
     var map={},order=[];
     admRows.forEach(function(r){
       if(!hit(r))return;var k=admKey(r);
-      if(!map[k]){map[k]={uid:r.uid||null,name:r.username,games:{},hid:0,n:0};order.push(k)}
-      var a=map[k];a.n++;if(r.hidden)a.hid++;
+      if(!map[k]){map[k]={uid:r.uid||null,name:r.username,games:{},hid:0,n:0,last:null};order.push(k)}
+      var a=map[k];a.n++;if(r.created_at&&(!a.last||r.created_at>a.last))a.last=r.created_at;if(r.hidden)a.hid++;
       if(!a.games[r.game]||r.score>a.games[r.game])a.games[r.game]=r.score;
     });
     admView=order.map(function(k){return map[k]}).sort(function(a,b){return a.name.localeCompare(b.name,'tr')});
@@ -5656,7 +5721,7 @@ function admRender(){
       var ban=a.hid>0&&a.hid===a.n;
       return '<li class="item" style="flex-direction:column;align-items:stretch;gap:6px;'+(ban?'opacity:.6;':'')+'">'+
         '<div style="min-width:0"><b style="font-size:14px;display:block">👤 '+escapeHtml(a.name)+(ban?' <span style="color:var(--danger);font-size:11px">[ENGELLİ]</span>':'')+'</b>'+
-        '<span style="font-size:11px;color:var(--muted)">UID: '+escapeHtml(String(a.uid||'yok').slice(0,10))+' · '+a.n+' kayıt</span>'+
+        '<span style="font-size:11px;color:var(--muted)">UID: '+escapeHtml(String(a.uid||'yok').slice(0,10))+' · '+a.n+' kayıt</span>'+'<span style="display:block;font-size:11px;color:var(--muted)">🕒 Son giriş: '+admHour(a.uid?admSeen[a.uid]:null)+' · Son skor: '+admHour(a.last)+'</span>'+
         '<div style="font-size:11.5px;margin-top:3px;word-break:break-word">'+gs+'</div></div>'+
         '<div style="display:flex;gap:5px;flex-wrap:wrap">'+
           '<button type="button" class="btn" style="padding:4px 8px;font-size:11.5px" data-a="ren" data-i="'+i+'">✏️ Ad değiştir</button>'+
