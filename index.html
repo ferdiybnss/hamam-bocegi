@@ -5972,8 +5972,8 @@ function tmDetailRender(){
         '<button type="button" class="btn pri" data-act="accept" data-u="'+r.uid+'" style="padding:3px 8px;font-size:11.5px">Kabul</button> '+
         '<button type="button" class="btn dng" data-act="reject" data-u="'+r.uid+'" style="padding:3px 8px;font-size:11.5px">Reddet</button></div>'}).join('')||'<p class="sub">Bekleyen istek yok.</p>');
     h+='<h4 style="margin:12px 0 4px">👥 Üye ekle</h4>'+
-      '<input type="text" id="tmAddIn" maxlength="14" placeholder="Oyuncu adının başını yaz…" style="width:100%">'+
-      '<ul id="tmAddRes" style="padding:0;margin:6px 0 0"></ul>';
+      '<div style="display:flex;gap:6px"><input type="text" id="tmAddIn" maxlength="14" placeholder="Oyuncu adının başını yaz…" style="flex:1"><button type="button" class="btn" data-act="plist" style="white-space:nowrap">📋 Liste</button></div>'+
+      '<ul id="tmAddRes" style="padding:0;margin:6px 0 0;max-height:40vh;overflow:auto"></ul>';
     h+='<h4 style="margin:12px 0 4px">✏️ Takım adını değiştir</h4>'+
       '<div style="display:flex;gap:6px"><input type="text" id="tmRenIn" maxlength="20" value="'+escapeHtml(T.name)+'" style="flex:1"><button type="button" class="btn pri" data-act="rename">Kaydet</button></div>';
     h+='<button type="button" class="btn dng" data-act="disband" style="width:100%;margin-top:14px">🗑️ Takımı dağıt</button>';
@@ -5981,6 +5981,19 @@ function tmDetailRender(){
   $('#tmBody').innerHTML=h;
 }
 
+function tmPlayerList(tid){
+  var inp=$('#tmAddIn'),res=$('#tmAddRes');if(!res||!tid)return;
+  if(inp)inp.value='';
+  res.innerHTML='<li class="sub" style="list-style:none;padding:6px">Yükleniyor…</li>';
+  tmRpc('hb_player_list',{p_team:tid}).then(function(rows){
+    var r=$('#tmAddRes');if(!r)return;
+    var n=(rows||[]).length;
+    r.innerHTML=(n?'<li class="sub" style="list-style:none;padding:4px 2px">'+n+' kişi'+(n>=300?' (ilk 300)':'')+' · dokunarak ekle</li>':'')+
+      ((rows||[]).map(function(p){
+        return '<li class="tm-row" data-act="add" data-k="'+p.nkey+'"><b>'+escapeHtml(p.name)+'</b><span class="sub">➕ ekle</span></li>';
+      }).join('')||'<li class="sub" style="list-style:none;padding:6px">Eklenebilecek oyuncu yok.</li>');
+  }).catch(function(e){toast('❌ '+e.message)});
+}
 var tmSugT=0;
 function tmSuggest(){
   clearTimeout(tmSugT);
@@ -6050,6 +6063,7 @@ $('#tmBody').onclick=function(e){
   else if(a==='accept')tmAct('hb_team_answer',{p_team:tid,p_uid:b.dataset.u,p_accept:true},'✅ Üye kabul edildi');
   else if(a==='reject')tmAct('hb_team_answer',{p_team:tid,p_uid:b.dataset.u,p_accept:false},'İstek reddedildi');
   else if(a==='kick')askConfirm('Üye çıkarılsın mı?',b.dataset.n+' takımdan çıkarılacak.','Evet, çıkar','👋',function(){tmAct('hb_team_kick',{p_team:tid,p_uid:b.dataset.u},'👋 Üye çıkarıldı')});
+  else if(a==='plist')tmPlayerList(tid);
   else if(a==='add')tmAct('hb_team_add',{p_team:tid,p_key:b.dataset.k},'➕ Üye eklendi');
   else if(a==='emo')tmAct('hb_team_set_emoji',{p_team:tid,p_emo:+b.dataset.e},'🎨 Amblem güncellendi');
   else if(a==='rename')tmRename(tid);
