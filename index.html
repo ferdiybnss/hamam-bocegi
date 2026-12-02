@@ -872,16 +872,35 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     <div class="trow"><button class="btn pri" id="lbClose">Kapat</button></div>
   </div>
 </div>
+<div class="tour" id="teamSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tmT" style="z-index:85">
+  <div class="tcard" style="max-width:440px;max-height:90vh;overflow:auto;text-align:left">
+    <div class="tic">👥</div>
+    <h3 id="tmT">Takımlar &amp; Lig</h3>
+    <div id="tmLeagueBox"></div>
+    <div id="tmMyBox"></div>
+    <div id="tmNoTeam" hidden>
+      <h4 style="margin:10px 0 4px">➕ Takım kur</h4>
+      <div style="display:flex;gap:6px"><input type="text" id="tmNewName" maxlength="20" placeholder="Takım adı" style="flex:1"><button type="button" class="btn pri" id="tmCreate">Kur</button></div>
+      <h4 style="margin:12px 0 4px">🔎 Takım ara</h4>
+      <div style="display:flex;gap:6px"><input type="text" id="tmQ" maxlength="20" placeholder="Takım adı" style="flex:1"><button type="button" class="btn" id="tmSearch">Ara</button></div>
+      <ul id="tmSearchRes" class="list" style="margin:8px 0 0;padding:0;list-style:none;max-height:30vh;overflow:auto"></ul>
+    </div>
+    <p id="tmErr" class="sub" style="color:var(--danger);margin:6px 0 0"></p>
+    <div class="trow" style="margin-top:10px"><button type="button" class="btn pri" id="tmClose">Kapat</button></div>
+  </div>
+</div>
 <div class="tour" id="gamesModal" hidden role="dialog" aria-modal="true" aria-labelledby="gmT">
   <div class="tcard" style="max-width:430px;max-height:90vh;overflow:auto">
     <div class="tic" id="gmSecretIcon" style="cursor:pointer;user-select:none">🎮</div>
     <h3 id="gmT" style="cursor:pointer;user-select:none">Böcek Oyun Salonu</h3>
     <p style="margin-bottom:8px;font-size:12.5px;color:var(--muted)">Mola eğlencesi! Kare kutulara dokunup oyuna dal.</p>
+    <div id="leagueBanner"></div>
     <div class="glist" id="gamesList"></div>
     <style>.arenaCard{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.04);color:inherit;text-decoration:none}.arenaCard small{display:block;font-size:11.5px;color:var(--muted)}.arenaCard.open{border:1px solid #a78bfa;background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(236,72,153,.25));animation:arP 1.8s infinite}.arBar{height:6px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.arBar i{display:block;height:100%;background:#a78bfa}@keyframes arP{50%{box-shadow:0 0 14px #a78bfa}}</style>
     <div id="arenaBox"></div>
     <div class="trow" style="margin-top:8px">
       <button type="button" class="btn" id="gmLbAllBtn">🏅 Genel Sıralama</button>
+      <button type="button" class="btn" id="gmTeamBtn">👥 Takımlar & Lig</button>
       <button type="button" class="btn pri" id="gmClose">Kapat</button>
     </div>
   </div>
@@ -915,6 +934,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     <div class="two" style="margin-bottom:8px">
       <button type="button" class="btn pri" id="admModeScores">🏆 Skorlar</button>
       <button type="button" class="btn" id="admModeAcc">👤 Hesaplar</button>
+      <button type="button" class="btn" id="admModeTeams">🛡️ Takımlar</button>
     </div>
 
     <div class="two" style="margin-bottom:10px">
@@ -2181,7 +2201,9 @@ function renderGamesHub(){
     {id:'tetris',ic:'🧱',t:'Tetris Blok',d:'Kombo satır çarpanı, seviye & kapışma',b:rvTxt('tetris').split('·')[0].trim()},
     {id:'tower',ic:'🏗️',t:'Zamanlama Kulesi',d:'Tam hiza kombosu, seviye & kapışma',b:rvTxt('tower').split('·')[0].trim()},
     {id:'drone',ic:'🚁',t:'Drone Teslimat',d:'Parmakla uç, paket topla, kuş & bulutlardan kaç',b:'Rekor: '+(+(lsGet('hb-drone-best')||0))},
-    {id:'mines',ic:'💣',t:'Mayın Tarlası',d:'Hız bonusu, seri çarpanı & lig yarışı',b:rvTxt('mines').split('·')[0].trim()}
+    {id:'mines',ic:'💣',t:'Mayın Tarlası',d:'Hız bonusu, seri çarpanı & lig yarışı',b:rvTxt('mines').split('·')[0].trim()},
+    {id:'reflex',ic:'⚡',t:'Refleks Yarışı',d:'Rekabet: 30 sn, yanan böceği en hızlı vur, kombo ile puan katla',b:'Rekor: '+reflexBest()},
+    {id:'mental',ic:'🧮',t:'Zihin Mücadelesi',d:'Mücadele: 60 sn işlem sorusu, zorlaşan seviyeler, seri bonusu',b:'Rekor: '+mentalBest()}
   ];
   $('#gamesList').innerHTML=items.map(function(x){
     return '<button class="gcard" data-game="'+x.id+'"><span class="gic">'+x.ic+'</span><div class="ginf"><b>'+gT(x.t)+'</b><small>'+gT(x.d)+'</small></div><span class="gbest">'+x.b+'</span></button>';
@@ -2189,7 +2211,7 @@ function renderGamesHub(){
   var n=Math.min(4,arenaSet().length),AU='https://ferdiybnss.github.io/piksel-arena/?install=1&from=bocek';
   $('#arenaBox').innerHTML=n>=4?'<a href="'+AU+'" target="_blank" rel="noopener" class="arenaCard open"><span style="font-size:30px">🕹️</span><div><b>Piksel Arena</b><small>Gizli kapı açıldı! Daha fazla oyun seni bekliyor →</small></div></a>':'<div class="arenaCard"><span style="font-size:30px">🔒</span><div><b>Gizli Kapı</b><small>Arkasında yeni bir oyun dünyası var… 4 farklı oyunda skor yap ('+n+'/4)</small><div class="arBar"><i style="width:'+(n*25)+'%"></i></div></div></div>';
 }
-$('#btnGames').onclick=function(){unlockAudio();renderGamesHub();open('#gamesModal')};
+$('#btnGames').onclick=function(){unlockAudio();renderGamesHub();lgBanner();open('#gamesModal')};
 $('#gmClose').onclick=function(){close('#gamesModal')};
 $('#gamesList').onclick=function(e){
   var b=e.target.closest('[data-game]');if(!b)return;
@@ -2207,6 +2229,8 @@ $('#gamesList').onclick=function(e){
   else if(g==='race')raceOpen();
   else if(g==='memory')memOpen();
   else if(g==='drone')droneOpen();
+  else if(g==='reflex')reflexOpen();
+  else if(g==='mental')mentalOpen();
 };
 
 
@@ -2715,6 +2739,126 @@ function droneOpen(){
   function start(){droneStop();d={x:W/2,y:H-80};tx=d.x;ty=d.y;ob=[];sc=0;bat=100;cmb=1;t=0;sp=0;shake=0;DR.on=true;$('#drMsg').textContent='';$('#drGo').textContent='⏸ Uçuyor…';last=performance.now();DR.raf=requestAnimationFrame(frame)}
   d={x:W/2,y:H-80};ob=[];sc=0;bat=100;cmb=1;t=0;shake=0;draw();
   $('#drGo').onclick=function(){if(!DR.on)start()};
+}
+
+/* ---------- Rekabet: Refleks Yarışı (30 sn, yanan böceğe en hızlı dokun) ---------- */
+var RF={on:false,t:null,tick:null,lit:-1,sc:0,cmb:0,hit:0,left:30};
+function reflexStop(){RF.on=false;clearTimeout(RF.t);clearInterval(RF.tick);RF.lit=-1}
+function reflexBest(){return +(lsGet('hb-reflex-best')||0)}
+function reflexOpen(){
+  openGame('⚡ Refleks Yarışı',
+    '<p class="lsub">30 saniyede <b>yanan böceğe</b> en hızlı dokun! Her doğru vuruş kombo ile daha çok puan verir; kaçırmak ya da yanlış kareye basmak kombonu sıfırlar.</p>'+
+    '<div class="bstat">Skor <b id="rfS">0</b> · Süre <b id="rfT">30</b> sn · Kombo <b id="rfC">x0</b> · Rekor <b id="rfR">'+reflexBest()+'</b></div>'+
+    '<div id="rfGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:10px auto"></div>'+
+    '<p class="lsub" id="rfMsg" style="min-height:18px;text-align:center"></p>'+
+    '<div style="text-align:center"><button type="button" class="btn pri" id="rfGo">▶ Başla</button></div>');
+  activeGameStop=reflexStop;
+  var cells='';
+  for(var k=0;k<9;k++)cells+='<button type="button" class="btn" data-rf="'+k+'" style="aspect-ratio:1;padding:0;font-size:24px;background:#1e293b">·</button>';
+  $('#rfGrid').innerHTML=cells;
+  function paint(i,on){var b=$('#rfGrid [data-rf="'+i+'"]');if(!b)return;b.style.background=on?'#22c55e':'#1e293b';b.textContent=on?'🪲':'·'}
+  function hud(){$('#rfS').textContent=RF.sc;$('#rfC').textContent='x'+RF.cmb;$('#rfT').textContent=RF.left}
+  function lightNext(){
+    if(!RF.on)return;
+    var prev=RF.lit,i;
+    if(prev>=0)paint(prev,false);
+    do{i=Math.floor(Math.random()*9)}while(i===prev);
+    RF.lit=i;paint(i,true);
+    clearTimeout(RF.t);
+    var id=i,win=Math.max(450,1100-RF.hit*30);
+    RF.t=setTimeout(function(){
+      if(!RF.on||RF.lit!==id)return;
+      RF.lit=-1;paint(id,false);RF.cmb=0;hud();
+      setTimeout(lightNext,250);
+    },win);
+  }
+  $('#rfGrid').onpointerdown=function(e){
+    var b=e.target.closest('[data-rf]');if(!b||!RF.on||RF.lit<0)return;
+    var i=+b.dataset.rf;
+    if(i===RF.lit){
+      RF.hit++;RF.cmb++;RF.sc+=10+Math.min(RF.cmb,10);
+      RF.lit=-1;paint(i,false);clearTimeout(RF.t);
+      synthPop(600+RF.cmb*25,900,.08,'sine');hud();
+      setTimeout(lightNext,150);
+    }else{
+      RF.cmb=0;hud();synthPop(180,90,.12,'sawtooth');
+    }
+  };
+  function end(){
+    var lit=RF.lit;reflexStop();if(lit>=0)paint(lit,false);
+    var nb=RF.sc>reflexBest();
+    if(nb){lsSet('hb-reflex-best',String(RF.sc));$('#rfR').textContent=RF.sc}
+    lbSubmit('reflex',RF.sc);synthPop(300,120,.4,'sawtooth');
+    $('#rfT').textContent='0';
+    $('#rfMsg').textContent='⏱️ Süre doldu! Skor '+RF.sc+(nb?' · 🎉 Yeni rekor!':'');
+    $('#rfGo').textContent='↻ Tekrar';$('#rfGo').disabled=false;
+  }
+  function start(){
+    reflexStop();RF.on=true;RF.sc=0;RF.cmb=0;RF.hit=0;RF.left=30;hud();
+    $('#rfMsg').textContent='';
+    $('#rfGo').textContent='⏸ Oynuyor…';$('#rfGo').disabled=true;
+    RF.tick=setInterval(function(){RF.left--;hud();if(RF.left<=0)end()},1000);
+    lightNext();
+  }
+  $('#rfGo').onclick=start;
+}
+
+/* ---------- Mücadele: Zihin Mücadelesi (60 sn işlem sorusu, seri bonusu) ---------- */
+var ZM={on:false,sc:0,st:0,left:60,ans:0,tick:null};
+function mentalStop(){ZM.on=false;clearInterval(ZM.tick)}
+function mentalBest(){return +(lsGet('hb-mental-best')||0)}
+function mentalQ(){
+  var r=function(n){return Math.floor(Math.random()*n)};
+  var lvl=Math.min(2,Math.floor((60-ZM.left)/20));           /* süre ilerledikçe zorlaşır */
+  var ops=lvl===0?['+','-']:['+','-','×','÷'];
+  var op=ops[r(ops.length)],mx=[20,40,60][lvl],txt,ans,x,y;
+  if(op==='+'){x=1+r(mx);y=1+r(mx);txt=x+' + '+y;ans=x+y}
+  else if(op==='-'){x=1+r(mx);y=r(x+1);txt=x+' − '+y;ans=x-y}
+  else if(op==='×'){x=2+r(lvl===1?9:11);y=2+r(11);txt=x+' × '+y;ans=x*y}
+  else{ans=2+r(11);y=2+r(11);txt=(y*ans)+' ÷ '+y}
+  var opts=[ans],seen={};seen[ans]=1;
+  while(opts.length<4){var w=ans+r(11)-5;if(w>=0&&!seen[w]){seen[w]=1;opts.push(w)}}
+  opts.sort(function(){return Math.random()-.5});
+  ZM.ans=ans;
+  $('#zmQ').textContent=txt+' = ?';
+  $('#zmOpts').innerHTML=opts.map(function(o){return '<button type="button" class="btn" data-z="'+o+'" style="padding:12px 0;font-size:18px;font-weight:800">'+o+'</button>'}).join('');
+}
+function mentalOpen(){
+  openGame('🧮 Zihin Mücadelesi',
+    '<p class="lsub">60 saniyede işlem sorularını çöz. Doğru cevap puanı ve seriyi artırır, yanlış cevap seriyi sıfırlar. Zamanla sorular zorlaşır.</p>'+
+    '<div class="bstat">Skor <b id="zmS">0</b> · Süre <b id="zmT">60</b> sn · Seri <b id="zmC">0</b> · Rekor <b id="zmR">'+mentalBest()+'</b></div>'+
+    '<div id="zmQ" style="font:800 30px var(--f-display);text-align:center;margin:14px 0;min-height:40px">Başla’ya bas</div>'+
+    '<div id="zmOpts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:320px;margin:0 auto"></div>'+
+    '<p class="lsub" id="zmMsg" style="min-height:18px;text-align:center"></p>'+
+    '<div style="text-align:center"><button type="button" class="btn pri" id="zmGo">▶ Başla</button></div>');
+  activeGameStop=mentalStop;
+  function hud(){$('#zmS').textContent=ZM.sc;$('#zmT').textContent=ZM.left;$('#zmC').textContent=ZM.st}
+  function say(t,c){var m=$('#zmMsg');m.textContent=t;m.style.color=c||''}
+  function end(){
+    mentalStop();
+    var nb=ZM.sc>mentalBest();
+    if(nb){lsSet('hb-mental-best',String(ZM.sc));$('#zmR').textContent=ZM.sc}
+    lbSubmit('mental',ZM.sc);
+    $('#zmT').textContent='0';$('#zmQ').textContent='⏱️ Bitti!';$('#zmOpts').innerHTML='';
+    say('Skor '+ZM.sc+(nb?' · 🎉 Yeni rekor!':''));
+    $('#zmGo').textContent='↻ Tekrar';$('#zmGo').disabled=false;
+  }
+  $('#zmOpts').onclick=function(e){
+    var b=e.target.closest('[data-z]');if(!b||!ZM.on)return;
+    if(+b.dataset.z===ZM.ans){
+      ZM.st++;var p=10+Math.min(ZM.st,10);ZM.sc+=p;
+      say('✅ +'+p,'#22c55e');synthPop(640,900,.08,'sine');
+    }else{
+      ZM.st=0;say('❌ Doğrusu '+ZM.ans,'#ef4444');synthPop(180,90,.12,'sawtooth');
+    }
+    hud();mentalQ();
+  };
+  $('#zmGo').onclick=function(){
+    mentalStop();ZM.on=true;ZM.sc=0;ZM.st=0;ZM.left=60;hud();say('');
+    $('#zmGo').disabled=true;$('#zmGo').textContent='⏸ Oynuyor…';
+    ZM.tick=setInterval(function(){ZM.left--;hud();if(ZM.left<=0)end()},1000);
+    mentalQ();
+  };
 }
 
 /* ---------- 1. Oyun: Lingo (Çok Fazla Kelime + Her Açışta Random) ---------- */
@@ -3235,7 +3379,7 @@ function lingoTopicUI(){var sel=$('#lTopicSel');if(!sel)return;var i=lingoTopicI
 function lingoDiffUI(){
   $('#gameOv').classList.toggle('lk8',LG.maxRows===8);
   $('#lDiff').innerHTML=Object.keys(LDIFF).map(function(k){
-    return '<button type="button" class="btn'+(LG.diff===k?' pri':'')+'" data-diff="'+k+'">'+LDIFF[k].n+'</button>';
+    return '<button type="button" class="btn'+(LG.diff===k?' pri':'')+'" data-diff="'+k+'"'+(LG.locked?' disabled style="opacity:'+(LG.diff===k?'1':'.4')+'"':'')+'>'+LDIFF[k].n+'</button>';
   }).join('');
 }
 function lstat(){try{return JSON.parse(lsGet('hb-lingo'))||{p:0,w:0,s:0}}catch(e){return{p:0,w:0,s:0}}}
@@ -3291,6 +3435,7 @@ function lingoOpen(){
   };
   document.addEventListener('keydown',onKey);
   activeGameStop=function(){document.removeEventListener('keydown',onKey);$('#gBody').onpointerdown=null;clearTimeout(LG.nextT)};
+  LG.locked=false;
   lingoNew();lingoVid(0);
 }
 function lingoNew(){
@@ -3329,6 +3474,9 @@ function lingoRender(){
   }else if(LG.errMsg){
     msgEl.style.color='var(--danger)';
     msgEl.textContent=LG.errMsg;
+  }else if(!LG.locked){
+    msgEl.style.color='var(--accent)';
+    msgEl.textContent='Önce zorluğu seç, sonra başla 👇';
   }else{
     msgEl.textContent='';
   }
@@ -3336,6 +3484,7 @@ function lingoRender(){
   var x=lstat();$('#lSt').textContent='Oynanan '+x.p+' · Kazanılan '+x.w+' · Seri '+x.s;
 }
 function lingoInput(key){
+  if(!LG.locked)return;
   if(LG.over)return;
   LG.errMsg='';
   if(key==='SİL'){if(LG.cur.length){LG.cur=LG.cur.slice(0,-1);lPop(360,260,.05,'sine');lingoRender()}return}
@@ -3360,7 +3509,7 @@ function lingoInput(key){
 }
 function lingoClick(e){
   var dd=e.target.closest('[data-diff]');
-  if(dd){LG.diff=dd.dataset.diff;lsSet('hb-lingo-diff',LG.diff);lingoNew();return}
+  if(dd){if(LG.locked)return;LG.diff=dd.dataset.diff;LG.locked=true;lsSet('hb-lingo-diff',LG.diff);lingoNew();return}
   var k=e.target.closest('[data-k]');if(!k)return;
   lingoInput(k.dataset.k);
 }
@@ -4912,7 +5061,7 @@ $('#setWaterDrop').onchange=function(){S.settings.waterDrop=this.checked;save();
 
 /* ===== Kullanıcı adı + sıralama tablosu (çevrimiçi: Supabase; ayarlanmadıysa bu cihazda) ===== */
 var LB_CFG={url:'https://eptutkvqfggsxzdxunbe.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwdHV0a3ZxZmdnc3h6ZHh1bmJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDU2MDMsImV4cCI6MjExMTE4MTYwM30.feSgf4QOJXJwDTiVjqY6nkhZakfwXRctXp3l6PyEVyE'};   // Supabase proje adresi ve anon anahtarı buraya yazılacak
-var LB_GAMES={bug:'Böcek Öldürme / Aslan Yakalama',football:'Tek Kale Böcek Futbolu',cups:'Bardak Altı Saklamaca',skill:'Jandarmadan Kaçış',lingo:'Lingo (kazanılan kelime)',race:'Böcek Yarışı',memory:'Hafıza Yürüyüşü',snake:'Yılan',tetris:'Tetris',tower:'Zamanlama Kulesi',mines:'Mayın Tarlası',drone:'Drone Teslimat',pquiz:'Dini Bilgi Yarışması'};
+var LB_GAMES={bug:'Böcek Öldürme / Aslan Yakalama',football:'Tek Kale Böcek Futbolu',cups:'Bardak Altı Saklamaca',skill:'Jandarmadan Kaçış',lingo:'Lingo (kazanılan kelime)',race:'Böcek Yarışı',memory:'Hafıza Yürüyüşü',snake:'Yılan',tetris:'Tetris',tower:'Zamanlama Kulesi',mines:'Mayın Tarlası',drone:'Drone Teslimat',pquiz:'Dini Bilgi Yarışması',reflex:'Refleks Yarışı',mental:'Zihin Mücadelesi'};
 function arenaSet(){try{return JSON.parse(lsGet('hb-arena-set')||'[]')}catch(e){return[]}}
 function arenaMark(g){var a=arenaSet();if(a.indexOf(g)>=0)return;a.push(g);lsSet('hb-arena-set',JSON.stringify(a));if(a.length===4)setTimeout(function(){toast('🔑 Gizli kapı açıldı! Oyunlar menüsüne bak…')},1200)}
 
@@ -4950,7 +5099,7 @@ function lbFlush(){
   });
 }
 function lbSubmit(g,score){
-  try{if(score>0&&g!=='pquiz')arenaMark(g)}catch(e){}
+  try{if(score>0&&g!=='pquiz'&&g!=='reflex'&&g!=='mental')arenaMark(g)}catch(e){}
   if(!(score>0))return;
   var rec=Math.round(score);
   if(!LB_CFG.url||!lbName()||lbBadName(lbName())||navigator.onLine===false){lbEnqueue(g,rec);return}
@@ -4968,13 +5117,15 @@ function lbRenameRemote(oldName,newName){if(!LB_CFG.url||!oldName||oldName===new
 function lbLocalBest(g){
   if(g==='bug')return bugBest();if(g==='football')return +(lsGet('hb-foot-best')||0);
   if(g==='cups')return +(lsGet('hb-cup-best')||0);if(g==='skill')return +(lsGet('hb-skill-lvl')||1);
-  if(g==='lingo')return lstat().w||0;if(g==='drone')return +(lsGet('hb-drone-best')||0);if(g==='pquiz')return pQuizScore||0;return rvGet(g).best||0}
+  if(g==='lingo')return lstat().w||0;if(g==='drone')return +(lsGet('hb-drone-best')||0);if(g==='pquiz')return pQuizScore||0;if(g==='reflex')return reflexBest();if(g==='mental')return mentalBest();return rvGet(g).best||0}
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function nameAsk(){$('#nmIn').value=lbName();$('#nmErr').textContent='';if($('#nameSheet').hidden)open('#nameSheet');setTimeout(function(){$('#nmIn').focus()},150)}
 function nameSave(){var v=($('#nmIn').value||'').trim().replace(/\s+/g,' ');
   if(v.length<2){$('#nmErr').textContent='En az 2 karakter olmalı.';return}
   if(!/^[A-Za-zÇĞİÖŞÜçğıöşü0-9_ ]+$/.test(v)){$('#nmErr').textContent='Sadece harf, rakam, boşluk ve _ kullanabilirsin.';return}
   if(lbBadName(v)){$('#nmErr').textContent='Bu ad uygun değil, başka bir ad seç.';return}
+  if(nmRemoteOk!==v&&tmOnline()){$('#nmErr').textContent='Kontrol ediliyor…';tmClaimName(v).then(function(){nmRemoteOk=v;nameSave()}).catch(function(e){if(e.message==='İnternet bağlantısı yok'){nmRemoteOk=v;nameSave();return}$('#nmErr').textContent='❌ '+e.message});return}
+  nmRemoteOk=null;
   var old=lbName();S.settings.username=v;save();devSet('un',v);lbUid();lbRenameRemote(old,v);$('#nmErr').textContent='';close('#nameSheet');
   if(!$('#lbSheet').hidden){$('#lbMe').textContent='Adın: '+v;lbRender()}
   toast(old&&old!==v?'✏️ Adın '+v+' oldu, skorların güncellendi':'👋 Merhaba '+v+'!')}
@@ -5203,9 +5354,14 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 
 
 var APP_VERSION='';
-var APP_VER_NO=57;
+var APP_VER_NO=58;
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
 var APP_NEW=[
+  ['👥','Takımlar & Haftalık Lig','Takım kur, takım ara ya da katılma isteği gönder. Her pazartesi 08.00\'de yeni lig başlar; sonuçlar cumartesi 12.00\'de açıklanır.'],
+  ['⚡','Refleks Yarışı','Rekabet: 30 saniyede yanan böceğe en hızlı dokun, kombo ile puanını katla.'],
+  ['🧮','Zihin Mücadelesi','Mücadele: 60 saniyede işlem sorularını çöz; sorular zamanla zorlaşır.'],
+  ['🔤','Lingo zorluğu','Zorluk oyuna girerken seçilir ve oyun bitene kadar değiştirilemez.'],
+  ['🔒','Benzersiz adlar','Aynı veya çok benzer bir ad artık alınamaz.'],
   ['🕒','Namaz sayacı','Sıradaki vaktin kalan süresi her saniye dakika ve saniye olarak güncellenir.'],
   ['🏅','Günlük ve genel sıralama','Her oyunda Bugün ve Tüm zamanlar sıralaması var. Bugünkü sıralama her gece 00.00\'da sıfırlanır.'],
   ['🔤','Lingo','Kelimeyi bilince sonraki kelime otomatik gelir. Ses varsayılan olarak kapalı; 🔇 düğmesiyle açabilirsin.'],
@@ -5618,6 +5774,202 @@ if(!isStandaloneMode()&&lsGet('hb-install-guide-seen')!=='1'){
 }else{
   gateCheck();
 }
+/* ===== Takımlar & Haftalık Lig ===== */
+var nmRemoteOk=null,TM={me:null,league:null,tok:0,res:[],searched:false};
+/* Benzerlik anahtarı: büyük/küçük harf, Türkçe harf ve rakam benzerliği yok sayılır ("Ali" = "alı" = "Al1") */
+function lbKey(n){var k=lbNorm(n).replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z]/g,'');return k||String(n).toLowerCase().replace(/\s+/g,'')}
+function tmRpc(fn,args){
+  if(!LB_CFG.url)return Promise.reject(new Error('Çevrimiçi veritabanı bağlı değil'));
+  return fetch(LB_CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:lbHeaders(),body:JSON.stringify(args||{})})
+    .then(function(r){return r.text().then(function(t){
+      var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));
+      return j})},function(){throw new Error('İnternet bağlantısı yok')});
+}
+function tmOnline(){return !!LB_CFG.url&&navigator.onLine!==false}
+function tmRank(i){return i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}
+
+/* Oyuncu adı: çevrimiçiyse önce benzersizlik kontrolü yapılır */
+function tmClaimName(v){return tmRpc('hb_set_name',{p_name:v,p_key:lbKey(v)})}
+
+function tmOpen(){
+  TM.res=[];TM.searched=false;$('#tmQ').value='';
+  open('#teamSheet');tmLoad();
+}
+function tmLoad(){
+  $('#tmErr').textContent='';
+  var nm=lbName();
+  if(!tmOnline()){
+    $('#tmLeagueBox').innerHTML='<p class="sub">Takım ve lig için internet gerekiyor.</p>';
+    $('#tmMyBox').innerHTML='';$('#tmNoTeam').hidden=true;return;
+  }
+  if(!nm){
+    $('#tmLeagueBox').innerHTML='<p class="sub">Önce ana menüden bir ad belirle.</p>';
+    $('#tmMyBox').innerHTML='';$('#tmNoTeam').hidden=true;return;
+  }
+  var tok=++TM.tok;
+  tmClaimName(nm)
+    .then(function(){return Promise.all([tmRpc('hb_league',{}),tmRpc('hb_team_me',{})])})
+    .then(function(a){if(tok!==TM.tok)return;TM.league=a[0];TM.me=a[1];tmRender()})
+    .catch(function(e){
+      if(tok!==TM.tok)return;
+      $('#tmLeagueBox').innerHTML='<p class="sub" style="color:var(--danger)">❌ '+escapeHtml(e.message)+'</p>';
+      $('#tmMyBox').innerHTML='';$('#tmNoTeam').hidden=true;
+    });
+}
+function tmAct(fn,args,ok){
+  tmRpc(fn,args).then(function(){if(ok)toast(ok);tmLoad()}).catch(function(e){toast('❌ '+e.message)});
+}
+function tmRender(){
+  var L=TM.league||{},M=TM.me||{},T=M.team,rows=L.rows||[];
+  $('#tmLeagueBox').innerHTML='<p class="sub" style="font-weight:700;margin:0 0 6px">'+
+    (L.live?'🔴 Canlı lig · sonuç cumartesi 12.00\'da açıklanır':'🏁 Son lig sonuçları · yeni lig pazartesi 08.00\'de başlar')+'</p>'+
+    (rows.length
+      ?'<ol style="padding:0;margin:0 0 10px">'+rows.slice(0,10).map(function(r,i){return lbCard(i+1,r.name,r.pts,!!T&&r.id===T.id)}).join('')+'</ol>'
+      :'<p class="sub">Henüz puan yok. İlk puanı sen topla!</p>');
+  $('#tmNoTeam').hidden=!!T;
+  tmRenderMy();tmRenderSearch();
+}
+function tmRenderMy(){
+  var M=TM.me||{},T=M.team,box=$('#tmMyBox');
+  if(!T){box.innerHTML='';return}
+  var mem=M.members||[],total=0;
+  mem.forEach(function(m){total+=+m.pts||0});
+  var h='<h4 style="margin:6px 0 2px">🛡️ '+escapeHtml(T.name)+' <span class="sub">· takım puanı '+total+'</span></h4>'+
+    '<p class="sub" style="margin:0 0 6px">Üyeler bu hafta (kendi aralarında)</p>'+
+    '<ol style="padding:0;margin:0 0 8px">'+mem.map(function(m,i){
+      return '<li class="lbc'+(m.uid===lbUid()?' me':'')+(i<3?' t'+(i+1):'')+'"><span class="lbr">'+tmRank(i)+'</span>'+
+        '<b>'+escapeHtml(m.name)+(m.is_owner?' 👑':'')+'</b><span class="lbs">'+m.pts+'</span>'+
+        (T.owner&&!m.is_owner?'<button type="button" class="btn dng" data-tm="kick" data-u="'+m.uid+'" data-n="'+escapeHtml(m.name)+'" style="padding:3px 7px;font-size:11px;margin-left:6px">Çıkar</button>':'')+
+        '</li>'}).join('')+'</ol>';
+  if(T.owner){
+    var rq=M.requests||[];
+    h+='<p class="sub" style="margin:4px 0">📨 Katılma istekleri ('+rq.length+')</p>'+
+      (rq.map(function(r){return '<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px"><b>'+escapeHtml(r.name)+'</b><span>'+
+        '<button type="button" class="btn pri" data-tm="accept" data-u="'+r.uid+'" style="padding:3px 8px;font-size:11.5px">Kabul</button> '+
+        '<button type="button" class="btn dng" data-tm="reject" data-u="'+r.uid+'" style="padding:3px 8px;font-size:11.5px">Reddet</button></span></div>'}).join('')||'<p class="sub">Bekleyen istek yok.</p>')+
+      '<div style="display:flex;gap:6px;margin:8px 0"><input type="text" id="tmAddIn" maxlength="14" placeholder="Üye adı" style="flex:1"><button type="button" class="btn" data-tm="add">➕ Ekle</button></div>'+
+      '<button type="button" class="btn dng" data-tm="disband" style="width:100%">🗑️ Takımı dağıt</button>';
+  }else{
+    h+='<button type="button" class="btn dng" data-tm="leave" style="width:100%">🚪 Takımdan ayrıl</button>';
+  }
+  box.innerHTML=h;
+}
+function tmRenderSearch(){
+  var asked=(TM.me&&TM.me.requested)||[];
+  $('#tmSearchRes').innerHTML=(TM.res||[]).map(function(t){
+    var sent=asked.indexOf(t.id)>=0;
+    return '<li class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">'+
+      '<span><b>'+escapeHtml(t.name)+'</b><small style="display:block;color:var(--muted)">👥 '+t.members+' üye</small></span>'+
+      '<button type="button" class="btn'+(sent?'':' pri')+'" data-tm="join" data-t="'+t.id+'"'+(sent?' disabled':'')+' style="padding:5px 9px;font-size:12px">'+(sent?'İstek gönderildi':'Katıl')+'</button></li>'
+  }).join('')||(TM.searched?'<li class="empty">Takım bulunamadı.</li>':'');
+}
+function tmSearchRun(){
+  var q=($('#tmQ').value||'').trim();
+  tmRpc('hb_team_search',{p_q:q}).then(function(rows){TM.res=rows||[];TM.searched=true;tmRenderSearch()}).catch(function(e){toast('❌ '+e.message)});
+}
+function tmAdd(){
+  var n=(($('#tmAddIn')||{}).value||'').trim();
+  if(n.length<2){toast('Üye adını yaz');return}
+  tmAct('hb_team_add',{p_key:lbKey(n)},'➕ Üye eklendi');
+}
+
+$('#gmTeamBtn').onclick=function(){tmOpen()};
+$('#tmClose').onclick=function(){close('#teamSheet')};
+$('#tmSearch').onclick=tmSearchRun;
+$('#tmQ').onkeydown=function(e){if(e.key==='Enter')tmSearchRun()};
+$('#tmCreate').onclick=function(){
+  var n=($('#tmNewName').value||'').trim().replace(/\s+/g,' ');
+  if(n.length<2||!/^[A-Za-zÇĞİÖŞÜçğıöşü0-9_ ]+$/.test(n)){toast('Takım adı en az 2 karakter; harf, rakam, boşluk ve _ kullanabilirsin');return}
+  if(lbBadName(n)){toast('Bu takım adı uygun değil');return}
+  tmAct('hb_team_create',{p_name:n,p_key:lbKey(n)},'🎉 Takım kuruldu: '+n);
+};
+$('#teamSheet').onclick=function(e){
+  var b=e.target.closest('[data-tm]');if(!b||b.disabled)return;
+  var a=b.dataset.tm;
+  if(a==='join')tmAct('hb_team_request',{p_team:b.dataset.t},'📨 Katılma isteği gönderildi');
+  else if(a==='accept')tmAct('hb_team_answer',{p_uid:b.dataset.u,p_accept:true},'✅ Üye kabul edildi');
+  else if(a==='reject')tmAct('hb_team_answer',{p_uid:b.dataset.u,p_accept:false},'İstek reddedildi');
+  else if(a==='kick')askConfirm('Üye çıkarılsın mı?',b.dataset.n+' takımdan çıkarılacak.','Evet, çıkar','👋',function(){tmAct('hb_team_kick',{p_uid:b.dataset.u},'👋 Üye çıkarıldı')});
+  else if(a==='add')tmAdd();
+  else if(a==='leave')askConfirm('Takımdan ayrılmak istiyor musun?','Takım puanın takımda kalır.','Evet, ayrıl','🚪',function(){tmAct('hb_team_leave',{},'Takımdan ayrıldın')});
+  else if(a==='disband')askConfirm('Takım dağıtılsın mı?','Tüm üyeler takımdan çıkar. Bu işlem geri alınamaz.','Evet, dağıt','🗑️',function(){tmAct('hb_team_disband',{},'🗑️ Takım dağıtıldı')});
+};
+
+/* Ana menüdeki lig şeridi: canlı lider ya da cumartesi açıklanan birinci */
+function lgBanner(){
+  var box=$('#leagueBanner');if(!box)return;
+  if(!tmOnline()){box.innerHTML='';return}
+  tmRpc('hb_league',{}).then(function(cur){
+    var prevWeek=new Date(new Date(cur.week).getTime()-7*864e5).toISOString();
+    return tmRpc('hb_league',{p_week:prevWeek}).then(function(prev){
+      var top=(cur.rows||[])[0],pw=(prev.rows||[])[0];
+      var topOk=!!top&&top.pts>0,pwOk=!!pw&&pw.pts>0,html;
+      if(!cur.live){
+        html=topOk?'🏆 <b>Bu haftanın birincisi: '+escapeHtml(top.name)+'</b> 🎉 Tebrikler!':'🏆 Bu hafta henüz birinci yok.';
+      }else{
+        html='🔴 Canlı lig: '+(topOk?'lider <b>'+escapeHtml(top.name)+'</b> ('+top.pts+' puan)':'henüz puan yok')+' · sonuç cumartesi 12.00\'da';
+        if(pwOk)html+='<br><small>Geçen hafta birincisi: <b>'+escapeHtml(pw.name)+'</b></small>';
+      }
+      box.innerHTML='<div style="text-align:center;font:600 13px/1.4 system-ui,sans-serif;padding:8px 10px;margin:0 0 8px;border-radius:12px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45)">'+html+'</div>';
+      if(!cur.live&&topOk&&lsGet('hb-lg-seen')!==cur.week){
+        lsSet('hb-lg-seen',cur.week);toast('🏆 Lig sonuçları açıklandı! Birinci: '+top.name);
+      }
+    });
+  }).catch(function(){box.innerHTML=''});
+}
+
+/* ---------- Yönetici: takım yönetimi (Takımlar sekmesi) ---------- */
+var admTeams=[];
+function admTeamsLoad(){
+  $('#admCountLbl').textContent='Yükleniyor…';
+  admRpc('hb_admin_team_list').then(function(j){admTeams=j.rows||[];admTeamsRender()}).catch(function(e){
+    $('#admCountLbl').textContent='Hata';
+    $('#admList').innerHTML='<li class="empty">'+escapeHtml(e.message)+'</li>';
+  });
+}
+function admTeamsRender(){
+  $('#admCountLbl').textContent='Takımlar ('+admTeams.length+')';
+  $('#admList').innerHTML=admTeams.map(function(t,i){
+    var mem=t.members||[];
+    var names=mem.map(function(m){
+      return escapeHtml(m.name)+(m.uid===t.owner_uid?' 👑':'')+
+        (m.uid===t.owner_uid?'':' <button type="button" class="btn dng" style="padding:1px 6px;font-size:10.5px" data-a="kick" data-t="'+i+'" data-u="'+m.uid+'">✖</button>');
+    }).join(' · ');
+    return '<li class="item" style="flex-direction:column;align-items:stretch;gap:6px">'+
+      '<div><b style="font-size:14px">🛡️ '+escapeHtml(t.name)+'</b> <span style="font-size:11px;color:var(--muted)">· '+mem.length+' üye</span></div>'+
+      '<div style="font-size:11.5px;word-break:break-word">'+(names||'Üye yok')+'</div>'+
+      '<div style="display:flex;gap:5px;flex-wrap:wrap">'+
+        '<button type="button" class="btn" style="padding:4px 8px;font-size:11.5px" data-a="tren" data-t="'+i+'">✏️ Ad</button>'+
+        '<button type="button" class="btn" style="padding:4px 8px;font-size:11.5px" data-a="tadd" data-t="'+i+'">➕ Üye ekle</button>'+
+        '<button type="button" class="btn dng" style="padding:4px 8px;font-size:11.5px" data-a="tdel" data-t="'+i+'">🗑️ Sil</button>'+
+      '</div></li>';
+  }).join('')||'<li class="empty">Takım yok.</li>';
+}
+function admTeamClick(b){
+  var t=admTeams[+b.dataset.t];if(!t)return;
+  var a=b.dataset.a;
+  if(a==='kick'){
+    askConfirm('Üye çıkarılsın mı?','Bu oyuncu "'+t.name+'" takımından çıkarılacak.','Evet, çıkar','👋',function(){
+      admRpc('hb_admin_team_kick',{p_team:t.id,p_uid:b.dataset.u}).then(function(){admDone('👋 Üye çıkarıldı')}).catch(admFail);
+    });
+  }else if(a==='tren'){
+    admAsk('Takım adı',t.name+' takımının yeni adı','' + t.name,'✏️',false,function(v){
+      if(v.length<2||v.length>20)return '2–20 karakter olmalı';
+      admRpc('hb_admin_team_rename',{p_team:t.id,p_name:v,p_key:lbKey(v)}).then(function(){admDone('✏️ Takım adı güncellendi')}).catch(admFail);
+    });
+  }else if(a==='tadd'){
+    admAsk('Üye ekle','Kayıtlı bir oyuncunun adını yaz.','','➕',false,function(v){
+      if(v.length<2)return 'En az 2 karakter';
+      admRpc('hb_admin_team_add',{p_team:t.id,p_key:lbKey(v)}).then(function(){admDone('➕ Üye eklendi')}).catch(admFail);
+    });
+  }else if(a==='tdel'){
+    askConfirm('Takım silinsin mi?','"'+t.name+'" ve tüm üyelikleri kalıcı silinir.','Evet, sil','🗑️',function(){
+      admRpc('hb_admin_team_delete',{p_team:t.id}).then(function(){admDone('🗑️ Takım silindi')}).catch(admFail);
+    });
+  }
+}
+
 /* ---------- YÖNETİCİ PANELİ (parola sunucuda doğrulanır) ---------- */
 var admPw='',admRows=[],admView=[],admMode='scores',admSeen={};
 
@@ -5670,9 +6022,10 @@ function admSetMode(m,noRender){
   admMode=m;
   $('#admModeScores').classList.toggle('pri',m==='scores');
   $('#admModeAcc').classList.toggle('pri',m==='acc');
+  $('#admModeTeams').classList.toggle('pri',m==='teams');
   if(!noRender)admRender();
 }
-function admLoad(){
+function admLoad(){if(admMode==='teams'){admTeamsLoad();return}
   $('#admCountLbl').textContent='Yükleniyor…';
   admRpc('admin_presence').then(function(j){admSeen={};(j.rows||[]).forEach(function(r){admSeen[r.uid]=r.last_seen})},function(){admSeen={}})
     .then(function(){return admRpc('admin_list')})
@@ -5686,7 +6039,7 @@ function admDone(msg){toast(msg);admLoad();if(!$('#lbSheet').hidden)lbRender();C
 function admFail(e){toast('❌ '+e.message)}
 
 function admKey(r){return r.uid?('u:'+r.uid):('n:'+r.username)}
-function admRender(){
+function admRender(){if(admMode==='teams'){admTeamsRender();return}
   var g=$('#admGameSel').value,q=($('#admSearch').value||'').toLowerCase().trim();
   function hit(r){return !q||String(r.username).toLowerCase().indexOf(q)>=0||String(r.uid||'').toLowerCase().indexOf(q)>=0}
   var html='';
@@ -5748,6 +6101,7 @@ function admNameCheck(v){return (v.length<2||v.length>14)?'2–14 karakter olmal
 
 $('#admList').onclick=function(e){
   var b=e.target.closest('button');if(!b||!b.dataset.a)return;
+  if(admMode==='teams'){admTeamClick(b);return}
   var it=admView[+b.dataset.i];if(!it)return;var a=b.dataset.a;
   if(a==='score'){
     admAsk('Skoru düzenle',it.username+' · '+(LB_GAMES[it.game]||it.game),it.score,'🎯',true,function(v){
@@ -5791,6 +6145,7 @@ $('#admPassChange').onclick=function(){
 };
 $('#admModeScores').onclick=function(){admSetMode('scores')};
 $('#admModeAcc').onclick=function(){admSetMode('acc')};
+$('#admModeTeams').onclick=function(){admSetMode('teams');admLoad()};
 $('#admGameSel').onchange=admRender;
 $('#admSearch').oninput=admRender;
 $('#admRefreshBtn').onclick=admLoad;
