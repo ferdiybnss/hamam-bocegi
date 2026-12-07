@@ -5631,7 +5631,7 @@ $('#setWaterDrop').onchange=function(){S.settings.waterDrop=this.checked;save();
 
 /* ===== Kullanıcı adı + sıralama tablosu (çevrimiçi: Supabase; ayarlanmadıysa bu cihazda) ===== */
 var LB_CFG={url:'https://eptutkvqfggsxzdxunbe.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwdHV0a3ZxZmdnc3h6ZHh1bmJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDU2MDMsImV4cCI6MjExMTE4MTYwM30.feSgf4QOJXJwDTiVjqY6nkhZakfwXRctXp3l6PyEVyE'};   // Supabase proje adresi ve anon anahtarı buraya yazılacak
-var LB_GAMES={pixrun:'Piksel Koşusu',superbug:'Süper Hamam Böcüğü',bug:'Böcek Öldürme / Aslan Yakalama',football:'Tek Kale Böcek Futbolu',cups:'Bardak Altı Saklamaca',skill:'Jandarmadan Kaçış',lingo:'Lingo (kazanılan kelime)',race:'Böcek Yarışı',memory:'Hafıza Yürüyüşü',snake:'Yılan',tetris:'Tetris',tower:'Zamanlama Kulesi',mines:'Mayın Tarlası',drone:'Drone Teslimat',pquiz:'Dini Bilgi Yarışması',reflex:'Refleks Yarışı',mental:'Zihin Mücadelesi'};
+var LB_GAMES={pixrun:'Piksel Koşusu',superbug:'Süper Hamam Böcüğü',bug:'Böcek Öldürme / Aslan Yakalama',football:'Tek Kale Böcek Futbolu',cups:'Bardak Altı Saklamaca',skill:'Jandarmadan Kaçış',lingo:'Lingo (kazanılan kelime)',memory:'Hafıza Yürüyüşü',snake:'Yılan',tetris:'Tetris',tower:'Zamanlama Kulesi',mines:'Mayın Tarlası',drone:'Drone Teslimat',pquiz:'Dini Bilgi Yarışması',reflex:'Refleks Yarışı'};
 function arenaSet(){try{return JSON.parse(lsGet('hb-arena-set')||'[]')}catch(e){return[]}}
 function arenaMark(g){var a=arenaSet();if(a.indexOf(g)>=0)return;a.push(g);lsSet('hb-arena-set',JSON.stringify(a));if(a.length===4)setTimeout(function(){toast('🔑 Gizli kapı açıldı! Oyunlar menüsüne bak…')},1200)}
 
