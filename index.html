@@ -92,6 +92,27 @@ details.sum .stat.net{background:var(--accent)}
 .week button b{display:block;font:800 15px var(--f-display);color:var(--fg)}
 .week button.sel{background:var(--accent);border-color:var(--accent)}
 .week button.sel,.week button.sel b{color:var(--on-accent)}
+.mcal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
+.mcal-head strong{font:800 16px var(--f-display)}
+.mcal-dow,.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.mcal-dow{margin-bottom:4px}
+.mcal-dow span{text-align:center;font-size:11px;color:var(--muted);font-weight:700}
+.mcal button{position:relative;min-height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font:700 13px var(--f-display);color:var(--fg);padding:0}
+.mcal button.out{opacity:.35}
+.mcal button.n{background:#2563eb;border-color:#1d4ed8;color:#fff}
+.mcal button.o{background:#ea580c;border-color:#c2410c;color:#fff}
+.mcal button.h{background:#f59e0b;border-color:#d97706;color:#1c1917}
+.mcal button.u{background:rgba(124,58,237,.35);border-color:#7c3aed}
+.mcal button.wd::after{content:'!';position:absolute;top:1px;right:4px;font-size:10px;font-weight:900;color:#fde047}
+.mcal button.tod{text-decoration:underline;text-underline-offset:3px}
+.mcal button.sel{outline:3px solid var(--accent);outline-offset:1px}
+.mcal-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:8px 0 2px}
+.mcal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.lg-n{background:#2563eb}.lg-o{background:#ea580c}.lg-h{background:#f59e0b}.lg-u{background:rgba(124,58,237,.55)}.lg-w{background:#fde047;color:#1c1917;font:900 10px/12px var(--f-display);text-align:center}
+.stat.warn{border-color:#f97316}.stat.warn b{color:#f97316}
+.holy-banner{margin:6px 0 10px;padding:12px 14px;border-radius:14px;border:1px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(124,58,237,.18));font-size:14px;line-height:1.45}
+.holy-banner b{display:block;font:800 16px var(--f-display)}
+.holy-banner small{display:block;color:var(--muted);margin-top:3px}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);display:flex;
   padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
 .tabs button{flex:1;border:0;background:none;padding:6px 2px;color:var(--muted);font-size:12px;font-weight:700;border-radius:10px}
@@ -596,7 +617,10 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     <button class="btn" id="dNext" aria-label="Sonraki gün">›</button>
   </div>
   <div class="row sp" style="margin-bottom:10px"><input type="date" id="dPick" style="width:auto" aria-label="Tarih seç"><button class="btn" id="dToday">Bugün</button></div>
-  <div class="week" id="weekStrip"></div>
+  <div class="mcal-head"><button class="btn" id="cPrev" aria-label="Önceki ay">‹</button><strong id="cTitle"></strong><button class="btn" id="cNext" aria-label="Sonraki ay">›</button></div>
+  <div class="mcal-dow"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+  <div class="mcal" id="monthCal"></div>
+  <div class="mcal-legend"><span><i class="lg-n"></i>Normal mesai</span><span><i class="lg-o"></i>Fazla mesai</span><span><i class="lg-w">!</i>Çıkış eksik</span></div>
   <div class="grid" id="logStats"></div>
   <div class="row sp" style="margin:16px 0 8px"><h2 style="margin:0">Kayıtlar</h2><button class="btn" id="btnAddLog">＋ Kayıt ekle</button></div>
   <ul class="list" id="logList"></ul>
@@ -644,11 +668,13 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     </div>
   </div>
 
+  <div class="holy-banner" id="holyBanner" hidden></div>
   <div class="row sp" style="margin:6px 0 8px">
     <h2 style="margin:0;font-size:15px" id="pDateHead">📅 Günün Vakitleri</h2>
     <span style="font-size:11px;color:#6EE7B7;font-weight:700" id="pSrcBadge">Diyanet Uyumlu</span>
   </div>
   <div class="vakit-list" id="vakitList"></div>
+  <div class="p-card"><div class="p-card-head"><h3>🗓️ Mübarek Günler</h3></div><p class="sub" style="margin:0 0 8px">Üç Aylar, kandiller, bayramlar ve Ramazan. Diyanet takvimine göre; gün gelmeden 3 gün önce hatırlatır, o gün tebrik eder.</p><button type="button" class="btn pri" id="btnHolyCal" style="width:100%">📅 Mübarek günler takvimini aç</button></div>
 
   <!-- 1. Dini Özellik: Akıllı Zikirmatik -->
   <div class="p-card">
@@ -1067,6 +1093,13 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
 <div class="toast" id="toast" hidden></div>
 
 <!-- Kayıt ekle / düzenle -->
+<div class="sheet" id="holySheet" hidden><div class="panel"><div class="row sp" style="margin:0 0 10px"><h3 style="margin:0">🌙 Mübarek Günler</h3><button class="btn" id="hyClose">Kapat</button></div>
+  <div class="mcal-head"><button class="btn" id="hyPrev" aria-label="Önceki ay">‹</button><strong id="hyMonth"></strong><button class="btn" id="hyNext" aria-label="Sonraki ay">›</button></div>
+  <div class="mcal-dow"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+  <div class="mcal" id="hyCal"></div>
+  <div class="mcal-legend"><span><i class="lg-h"></i>Mübarek gün</span><span><i class="lg-u"></i>Üç Aylar</span></div>
+  <ul class="list" id="hyList" style="margin-top:10px"></ul>
+  <p class="sub" style="margin:8px 0 0">Tarihler Diyanet İşleri Başkanlığı 2026–2027 dini günler takvimine göredir.</p></div></div>
 <div class="sheet" id="shEvent" hidden><div class="panel"><h3 id="evTitle">Kayıt ekle</h3>
   <form class="form" id="evForm">
     <label>Kayıt türü<select id="evType">
@@ -1184,6 +1217,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   <label class="ck"><input type="checkbox" id="setNotifStatus"> Mesaideyken durum bildirimi (sadece işe giriş yaptıysanız)</label>
   <label class="ck"><input type="checkbox" id="setNotifPrayer"> Namaz vakti bildirimi (kalan süre ve günün vakitleri)</label>
   <label class="ck"><input type="checkbox" id="setNotifPull"> Yukarıdan aşağı çekince Molaya çık / Moladan dön paneli</label>
+  <label class="ck"><input type="checkbox" id="setNotifHoly"> Mübarek gün hatırlatması (3 gün önceden ve o gün tebrik)</label>
   <div class="row"><button type="button" class="btn" id="btnNotifPerm">🔔 Bildirim iznini ver</button></div>
 </div></details>
 <details class="sec"><summary>🎬 Tanıtım & Kurulum</summary><div class="secbody"><div id="newsBox" style="font-size:13px;margin-bottom:10px"></div><div class="row"><button class="btn" id="btnTourAgain">Tanıtımı tekrar göster</button><button class="btn" id="btnNews">🆕 Yenilikler</button><button class="btn pri" id="btnInstallGuide">📲 Masaüstüne / Ana Ekrana Ekle</button></div></div></details>
@@ -1215,15 +1249,20 @@ var DEF_LOOK={glasses:'default',mustache:'none',head:'none',extra:'none',vehicle
 var DEF={events:{},leaves:[],extras:[],settings:{sched:{wd:{on:true,start:'08:00',end:'18:00',brk:75},sat:{on:true,start:'08:00',end:'14:00',brk:60},sun:{on:false,start:'08:00',end:'14:00',brk:60}},breakLimit:15,sound:true,theme:'dark',prayerTab:true,prayerCity:'İstanbul',look:clone(DEF_LOOK)}};
 function clone(o){return JSON.parse(JSON.stringify(o))}
 var S=load();
-function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r),d=clone(DEF);
-  d.events=o.events||{};d.leaves=o.leaves||[];d.extras=o.extras||[];d.settings=Object.assign(d.settings,o.settings||{});
-  if(!d.settings.lastDl){d.settings.lastDl=new Date().toISOString()}
-  return migrate(d)}}catch(e){}
+function load(){var r=null;try{r=localStorage.getItem(KEY)}catch(e){}
+  if(r){try{var o=JSON.parse(r),d=clone(DEF);
+    d.events=o.events||{};d.leaves=o.leaves||[];d.extras=o.extras||[];d.settings=Object.assign(d.settings,o.settings||{});
+    if(!d.settings.lastDl){d.settings.lastDl=new Date().toISOString()}
+    return migrate(d)}catch(e){
+    /* Veri okunamazsa ham metin silinmez; ayrı bir yedek anahtarında saklanır */
+    try{localStorage.setItem('hb-broken-'+Date.now(),r)}catch(e2){}
+    window.__hbBroken=true}}
   var fresh=clone(DEF);fresh.settings.lastDl=new Date().toISOString();
-  try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}
+  if(!r){try{localStorage.setItem(KEY,JSON.stringify(fresh))}catch(e){}}
   return fresh}
 function migrate(d){var o=d.settings;if(!o.v2){o.sched=clone(DEF.settings.sched);delete o.clips;o.v2=true}if(o.start&&!o.sched){var ds=o.days||[1,2,3,4,5];var mk=function(on){return{on:on,start:o.start,end:o.end}};d.settings.sched={wd:mk(true),sat:mk(ds.indexOf(6)>=0),sun:mk(ds.indexOf(0)>=0)}}return d}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{toast('⚠️ Kayıt yapılamadı: cihaz depolaması dolu olabilir')}catch(e2){}}}
+if(window.__hbBroken)setTimeout(function(){try{toast('⚠️ Kayıt verisi okunamadı; yedeği cihazda saklandı')}catch(e){}},1500);
 var $=function(s){return document.querySelector(s)};
 var pad=function(n){return String(n).padStart(2,'0')};
 function dk(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -1251,12 +1290,13 @@ function calc(k){
     else if(e.type==='breakEnd'&&bs!==null){brk+=t-bs;bs=null}
     else if(e.type==='taskStart')ts=t;
     else if(e.type==='taskEnd'&&ts!==null){task+=t-ts;ts=null}});
-  var end=lastOut!==null?lastOut:(today?now:null);
+  var end=lastOut!==null?lastOut:(today?now:null),autoEnd=false;
+  if(end===null&&firstIn!==null){end=86400;autoEnd=true}
   var openBrk=0;
   if(bs!==null&&end!==null){openBrk=Math.max(0,end-bs);brk+=openBrk}
   if(ts!==null&&end!==null)task+=Math.max(0,end-ts);
   var work=(firstIn!==null&&end!==null)?Math.max(0,end-firstIn):0;
-  return{ev:ev,firstIn:firstIn,lastOut:lastOut,work:work,brk:brk,task:task,net:Math.max(0,work-brk),openBrk:openBrk,
+  return{ev:ev,firstIn:firstIn,lastOut:lastOut,work:work,brk:brk,task:task,autoEnd:autoEnd,net:Math.max(0,work-brk),openBrk:openBrk,
     onBreak:bs!==null&&lastOut===null,onTask:ts!==null&&lastOut===null,inside:firstIn!==null&&lastOut===null};
 }
 function block(d){var sc=S.settings.sched;return d===6?sc.sat:(d===0?sc.sun:sc.wd)}
@@ -1278,7 +1318,11 @@ function extraSecs(k){
 function stat(label,val,sub,cls){return '<div class="stat '+(cls||'')+'"><small>'+label+'</small><b>'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>'}
 function statsHtml(k){
   var c=calc(k),tg=target(k),pct=tg?Math.round(c.net/tg*100):0,over=(tg&&c.net>tg)?c.net-tg:0;
-  return stat('Çalışma',hm(c.work))+stat('Mola',hm(c.brk),'hedef '+hm(brkTarget(k)))+
+  var gc=c.firstIn!==null?clk(c.firstIn)+' – '+(c.lastOut!==null?clk(c.lastOut):(c.autoEnd?'çıkış yok':'devam ediyor')):'kayıt yok';
+  var nb=c.ev.filter(function(e){return e.type==='breakStart'}).length;
+  return stat('Giriş – Çıkış',gc,'mola '+nb+' kez','wide')+
+    (c.autoEnd?stat('Uyarı','Çıkış girilmedi','gün sonuna kadar sayıldı · kayıttan düzelt','wide warn'):'')+
+    stat('Çalışma',hm(c.work))+stat('Mola',hm(c.brk),'hedef '+hm(brkTarget(k)))+
     stat('Net mesai',hm(c.net),tg?'hedef '+hm(tg)+' · %'+pct:'bugün çalışma günü değil','net wide')+
     stat('Fazla çalışma',over?'+'+Math.round(over/60)+' dk':'0 dk',over?'hedef dolduktan sonra':'hedef dolunca burada görünür','wide');
 }
@@ -1304,7 +1348,8 @@ function renderToday(){
     if(c.lastOut!==null)est=clk(c.lastOut);
     else est=clk(Math.max(c.firstIn+tg+c.brk,endSec));
   }
-  setHtml($('#todayExtra'),stat('Geçen süre',c.firstIn!==null?hms(c.work):'00:00:00')+stat('Tahmini çıkış',est));
+  var yd=pd(k);yd.setDate(yd.getDate()-1);var yc=calc(dk(yd));
+  setHtml($('#todayExtra'),stat('Geçen süre',c.firstIn!==null?hms(c.work):'00:00:00')+stat('Tahmini çıkış',est)+(yc.autoEnd?stat('Dünkü çıkış','eksik ⚠️','Kayıtlar › dün · düzelt','wide warn'):''));
   var bt,bc;
   if(dead){bt='🆘 Adam ölüyor!';bc='dead'}
   else if(c.onBreak){bt=isAslan()?'☕ Molada • Rrrr!':'☕ Molada • Lülülü!';bc='brk'}
@@ -1332,13 +1377,27 @@ function renderToday(){
   else if(!dead)screamed=false;
   var lk=JSON.stringify(c.ev);if(lk!==listKey){listKey=lk;$('#todayList').innerHTML=listHtml(k)}
 }
+var calYM=null;
+function dayMark(k){var c=calc(k);if(c.firstIn===null)return '';var tg=target(k);var over=(tg&&c.net>tg)||extraSecs(k)>0;return over?'o':'n'}
+function calShift(n){var p=(calYM||logDate.slice(0,7)).split('-');var d=new Date(+p[0],+p[1]-1+n,1);calYM=dk(d).slice(0,7);renderLog()}
+function renderMonthCal(){
+  var ym=(calYM||logDate.slice(0,7)).split('-'),y=+ym[0],m=+ym[1]-1;
+  setTxt($('#cTitle'),MONTHS[m]+' '+y);
+  var off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+n)/7),today=dk(new Date()),h='';
+  for(var i=0;i<rows*7;i++){
+    var d=new Date(y,m,1-off+i),kk=dk(d),cls=[];
+    if(d.getMonth()!==m)cls.push('out');
+    else{var mk=dayMark(kk);if(mk)cls.push(mk);if(calc(kk).autoEnd)cls.push('wd')}
+    if(kk===today)cls.push('tod');
+    if(kk===logDate)cls.push('sel');
+    h+='<button type="button" data-go="'+kk+'" class="'+cls.join(' ')+'" aria-label="'+longDate(kk)+'">'+d.getDate()+'</button>';
+  }
+  setHtml($('#monthCal'),h);
+}
 function renderLog(){
   $('#dTitle').textContent=longDate(logDate);
   $('#dPick').value=logDate;
-  var d=pd(logDate),mon=new Date(d);mon.setDate(d.getDate()-((d.getDay()+6)%7));
-  var h='';for(var i=0;i<7;i++){var x=new Date(mon);x.setDate(mon.getDate()+i);var kk=dk(x);
-    h+='<button data-go="'+kk+'" class="'+(kk===logDate?'sel':'')+'">'+DAYS[x.getDay()]+'<b>'+x.getDate()+'</b></button>'}
-  $('#weekStrip').innerHTML=h;
+  renderMonthCal();
   $('#logStats').innerHTML=statsHtml(logDate);
   $('#logList').innerHTML=listHtml(logDate);
 }
@@ -1353,6 +1412,91 @@ function renderLeave(){
     '<button data-lv-edit="extras:'+l.id+'" aria-label="Düzenle">✏️</button><button data-lv-del="extras:'+l.id+'" aria-label="Sil">🗑️</button></li>'}).join(''):'<li class="empty">Henüz ekstra mesai kaydı yok.</li>';
 }
 function renderAll(){listKey='';renderToday();renderLog();renderLeave()}
+
+/* ---------- Mübarek günler (Diyanet dini günler takvimi 2026–2027) ---------- */
+var HOLY_REM=3;
+var HOLY=[
+{d:'2026-01-15',e:'🌟',n:'Miraç Kandili',h:'27 Recep 1447 gecesi',g:'Miraç Kandiliniz mübarek olsun.'},
+{d:'2026-02-02',e:'✨',n:'Berat Kandili',h:'15 Şaban 1447 gecesi',g:'Berat Kandiliniz mübarek olsun.'},
+{d:'2026-02-19',e:'🌙',n:'Ramazan Başlangıcı',h:'1 Ramazan 1447',g:'Hayırlı Ramazanlar, oruçlarınız mübarek olsun.'},
+{d:'2026-03-16',e:'📖',n:'Kadir Gecesi',h:'27 Ramazan 1447 gecesi',g:'Kadir Gecesiniz mübarek olsun.'},
+{d:'2026-03-19',e:'🕌',n:'Ramazan Bayramı Arefesi',h:'Ramazan 1447, son gün',g:'Arefe gününüz mübarek olsun.'},
+{d:'2026-03-20',e:'🕌',n:'Ramazan Bayramı',h:'1 Şevval 1447',g:'Ramazan Bayramınız mübarek olsun.'},
+{d:'2026-05-26',e:'🐑',n:'Kurban Bayramı Arefesi',h:'9 Zilhicce 1447',g:'Arefe gününüz mübarek olsun.'},
+{d:'2026-05-27',e:'🐑',n:'Kurban Bayramı',h:'10 Zilhicce 1447',g:'Kurban Bayramınız mübarek olsun.'},
+{d:'2026-06-16',e:'🌙',n:'Hicri Yılbaşı',h:'1 Muharrem 1448',g:'Hicri yeni yılınız mübarek olsun.'},
+{d:'2026-06-25',e:'🥣',n:'Aşure Günü',h:'10 Muharrem 1448',g:'Aşure gününüz mübarek olsun.'},
+{d:'2026-08-24',e:'🕯️',n:'Mevlid Kandili',h:'12 Rebiülevvel 1448 gecesi',g:'Mevlid Kandiliniz mübarek olsun.'},
+{d:'2026-12-10',e:'🌙',n:'Üç Ayların Başlangıcı',h:'1 Recep 1448',g:'Üç Aylarınız mübarek olsun.'},
+{d:'2026-12-10',e:'🕯️',n:'Regaip Kandili',h:'Recep 1448, ilk cuma gecesi',g:'Regaip Kandiliniz mübarek olsun.'},
+{d:'2027-01-04',e:'🌟',n:'Miraç Kandili',h:'27 Recep 1448 gecesi',g:'Miraç Kandiliniz mübarek olsun.'},
+{d:'2027-01-22',e:'✨',n:'Berat Kandili',h:'15 Şaban 1448 gecesi',g:'Berat Kandiliniz mübarek olsun.'},
+{d:'2027-02-08',e:'🌙',n:'Ramazan Başlangıcı',h:'1 Ramazan 1448',g:'Hayırlı Ramazanlar, oruçlarınız mübarek olsun.'},
+{d:'2027-03-05',e:'📖',n:'Kadir Gecesi',h:'27 Ramazan 1448 gecesi',g:'Kadir Gecesiniz mübarek olsun.'},
+{d:'2027-03-08',e:'🕌',n:'Ramazan Bayramı Arefesi',h:'Ramazan 1448, son gün',g:'Arefe gününüz mübarek olsun.'},
+{d:'2027-03-09',e:'🕌',n:'Ramazan Bayramı',h:'1 Şevval 1448',g:'Ramazan Bayramınız mübarek olsun.'},
+{d:'2027-05-15',e:'🐑',n:'Kurban Bayramı Arefesi',h:'9 Zilhicce 1448',g:'Arefe gününüz mübarek olsun.'},
+{d:'2027-05-16',e:'🐑',n:'Kurban Bayramı',h:'10 Zilhicce 1448',g:'Kurban Bayramınız mübarek olsun.'},
+{d:'2027-06-06',e:'🌙',n:'Hicri Yılbaşı',h:'1 Muharrem 1449',g:'Hicri yeni yılınız mübarek olsun.'},
+{d:'2027-06-15',e:'🥣',n:'Aşure Günü',h:'10 Muharrem 1449',g:'Aşure gününüz mübarek olsun.'},
+{d:'2027-08-13',e:'🕯️',n:'Mevlid Kandili',h:'12 Rebiülevvel 1449 gecesi',g:'Mevlid Kandiliniz mübarek olsun.'},
+{d:'2027-11-29',e:'🌙',n:'Üç Ayların Başlangıcı',h:'1 Recep 1449',g:'Üç Aylarınız mübarek olsun.'},
+{d:'2027-12-02',e:'🕯️',n:'Regaip Kandili',h:'Recep 1449, ilk cuma gecesi',g:'Regaip Kandiliniz mübarek olsun.'},
+{d:'2027-12-24',e:'🌟',n:'Miraç Kandili',h:'27 Recep 1449 gecesi',g:'Miraç Kandiliniz mübarek olsun.'}
+];
+function hijriOf(k){
+  var hit=null,i;for(i=0;i<HIJRI_TBL.length;i++){if(HIJRI_TBL[i][0]<=k)hit=HIJRI_TBL[i];else break}
+  if(!hit)return null;
+  var a=k.split('-'),b=hit[0].split('-');
+  return{y:hit[1],m:hit[2],d:Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(+b[0],+b[1]-1,+b[2]))/864e5)+1};
+}
+function isUcAy(k){var h=hijriOf(k);return !!h&&(h.m===7||h.m===8||h.m===9)}
+function holyDiff(d,k){var a=d.split('-'),b=k.split('-');return Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(+b[0],+b[1]-1,+b[2]))/864e5)}
+function holyNow(){
+  var k=dk(new Date()),out=[];
+  HOLY.forEach(function(h){var df=holyDiff(h.d,k);if(df===0)out.push({ev:h,left:0});else if(df>0&&df<=HOLY_REM)out.push({ev:h,left:df})});
+  return out;
+}
+function renderHolyBanner(){
+  var el=$('#holyBanner');if(!el)return;
+  var n=holyNow();
+  if(!n.length){el.hidden=true;return}
+  el.hidden=false;
+  var today=n.filter(function(x){return x.left===0}),html='';
+  if(today.length){
+    html=today.map(function(x){return '<b>'+x.ev.e+' '+esc(x.ev.g)+'</b><small>'+esc(x.ev.n)+' · '+esc(x.ev.h)+'</small>'}).join('');
+  }else{
+    html=n.map(function(x){return '<b>⏳ '+esc(x.ev.n)+'\u2019e '+x.left+' gün kaldı</b><small>'+esc(x.ev.h)+'</small>'}).join('');
+  }
+  setHtml(el,html);
+}
+function holyNotifData(){
+  var n=holyNow();if(!n.length)return null;
+  var today=n.filter(function(x){return x.left===0});
+  if(today.length)return {title:today[0].ev.e+' '+today[0].ev.n+' mübarek olsun',body:today.map(function(x){return x.ev.g}).join(' ')};
+  return {title:'⏳ '+n[0].ev.n+' için '+n[0].left+' gün kaldı',body:n.map(function(x){return x.ev.n+' · '+x.ev.h}).join(' · ')};
+}
+var hyYM=null;
+function holyShift(n){var p=(hyYM||dk(new Date()).slice(0,7)).split('-');var d=new Date(+p[0],+p[1]-1+n,1);hyYM=dk(d).slice(0,7);holyMonthRender()}
+function holyMonthRender(){
+  var ym=(hyYM||dk(new Date()).slice(0,7)).split('-'),y=+ym[0],m=+ym[1]-1;
+  setTxt($('#hyMonth'),MONTHS[m]+' '+y);
+  var off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),rows=Math.ceil((off+n)/7),today=dk(new Date()),h='';
+  for(var i=0;i<rows*7;i++){
+    var d=new Date(y,m,1-off+i),kk=dk(d),cls=[],inM=d.getMonth()===m;
+    if(!inM)cls.push('out');
+    var has=HOLY.some(function(x){return x.d===kk});
+    if(has)cls.push('h');else if(inM&&isUcAy(kk))cls.push('u');
+    if(kk===today)cls.push('tod');
+    h+='<button type="button" data-hy="'+kk+'" class="'+cls.join(' ')+'" aria-label="'+longDate(kk)+'">'+d.getDate()+'</button>';
+  }
+  setHtml($('#hyCal'),h);
+  var pre=y+'-'+pad(m+1),list=HOLY.filter(function(x){return x.d.slice(0,7)===pre});
+  var uc=isUcAy(pre+'-15');
+  $('#hyList').innerHTML=(list.length?list.map(function(x){return '<li class="item"><span class="t">'+esc(x.d.slice(8,10))+'.'+esc(x.d.slice(5,7))+'</span><div class="d"><b>'+x.e+' '+esc(x.n)+'</b><span>'+esc(x.h)+' · '+esc(x.g)+'</span></div></li>'}).join(''):'<li class="empty">Bu ayda kayıtlı mübarek gün yok.</li>')+
+    (uc?'<li class="empty">🌙 Bu ay Üç Aylar’dan biri (Recep, Şaban ya da Ramazan).</li>':'');
+}
+function openHolyCal(){hyYM=null;holyMonthRender();open('#holySheet')}
 
 /* ---------- Helpers ---------- */
 var toastT;
@@ -1577,6 +1721,11 @@ $('#evForm').onsubmit=function(e){e.preventDefault();
   close('#shEvent');toast('Kaydedildi')};
 $('#btnAddToday').onclick=function(){openEvent(dk(new Date()))};
 $('#btnAddLog').onclick=function(){openEvent(logDate)};
+if($('#btnHolyCal'))$('#btnHolyCal').onclick=function(){openHolyCal()};
+if($('#hyClose'))$('#hyClose').onclick=function(){close('#holySheet')};
+if($('#hyPrev'))$('#hyPrev').onclick=function(){holyShift(-1)};
+if($('#hyNext'))$('#hyNext').onclick=function(){holyShift(1)};
+if($('#hyCal'))$('#hyCal').onclick=function(e){var b=e.target.closest('button');if(!b)return;var ev=HOLY.filter(function(x){return x.d===b.dataset.hy});if(ev.length)toast(ev.map(function(x){return x.e+' '+x.g}).join(' '))};
 function listClick(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.edit){var ev=(S.events[b.dataset.date]||[]).filter(function(x){return x.id===b.dataset.edit})[0];if(ev)openEvent(b.dataset.date,ev)}
@@ -1585,12 +1734,13 @@ function listClick(e){
 $('#todayList').onclick=listClick;$('#logList').onclick=listClick;
 
 /* ---------- Day navigation ---------- */
-function setLog(k){logDate=k;renderLog()}
+function setLog(k){logDate=k;calYM=k.slice(0,7);renderLog()}
 function shift(n){var d=pd(logDate);d.setDate(d.getDate()+n);setLog(dk(d))}
 $('#dPrev').onclick=function(){shift(-1)};$('#dNext').onclick=function(){shift(1)};
 $('#dToday').onclick=function(){setLog(dk(new Date()))};
 $('#dPick').onchange=function(e){if(e.target.value)setLog(e.target.value)};
-$('#weekStrip').onclick=function(e){var b=e.target.closest('button');if(b)setLog(b.dataset.go)};
+$('#monthCal').onclick=function(e){var b=e.target.closest('button');if(b)setLog(b.dataset.go)};
+$('#cPrev').onclick=function(){calShift(-1)};$('#cNext').onclick=function(){calShift(1)};
 
 /* ---------- Leave & extra ---------- */
 var lv=null;
@@ -4964,7 +5114,7 @@ function hijriTabular(d){
   return '🌙 '+day+' '+HIJRI_AY[m-1]+' '+yr;
 }
 /* Umm al-Qura ay başlangıçları (Gregoryen, İstanbul); tarayıcılar arası farkı önlemek için sabit tablo */
-var HIJRI_TBL=[["2025-01-01",1446,7],["2025-01-31",1446,8],["2025-03-01",1446,9],["2025-03-30",1446,10],["2025-04-29",1446,11],["2025-05-28",1446,12],["2025-06-26",1447,1],["2025-07-26",1447,2],["2025-08-24",1447,3],["2025-09-23",1447,4],["2025-10-23",1447,5],["2025-11-22",1447,6],["2025-12-21",1447,7],["2026-01-20",1447,8],["2026-02-18",1447,9],["2026-03-20",1447,10],["2026-04-18",1447,11],["2026-05-18",1447,12],["2026-06-16",1448,1],["2026-07-15",1448,2],["2026-08-14",1448,3],["2026-09-12",1448,4],["2026-10-12",1448,5],["2026-11-11",1448,6],["2026-12-10",1448,7],["2027-01-09",1448,8],["2027-02-08",1448,9],["2027-03-09",1448,10],["2027-04-08",1448,11],["2027-05-07",1448,12],["2027-06-06",1449,1],["2027-07-05",1449,2],["2027-08-03",1449,3],["2027-09-02",1449,4],["2027-10-01",1449,5],["2027-10-31",1449,6],["2027-11-29",1449,7],["2027-12-29",1449,8]];
+var HIJRI_TBL=[["2025-01-01",1446,7],["2025-01-31",1446,8],["2025-03-01",1446,9],["2025-03-30",1446,10],["2025-04-29",1446,11],["2025-05-28",1446,12],["2025-06-26",1447,1],["2025-07-26",1447,2],["2025-08-24",1447,3],["2025-09-23",1447,4],["2025-10-23",1447,5],["2025-11-22",1447,6],["2025-12-21",1447,7],["2026-01-20",1447,8],["2026-02-19",1447,9],["2026-03-20",1447,10],["2026-04-18",1447,11],["2026-05-18",1447,12],["2026-06-16",1448,1],["2026-07-15",1448,2],["2026-08-14",1448,3],["2026-09-12",1448,4],["2026-10-12",1448,5],["2026-11-11",1448,6],["2026-12-10",1448,7],["2027-01-09",1448,8],["2027-02-08",1448,9],["2027-03-09",1448,10],["2027-04-08",1448,11],["2027-05-07",1448,12],["2027-06-06",1449,1],["2027-07-05",1449,2],["2027-08-03",1449,3],["2027-09-02",1449,4],["2027-10-01",1449,5],["2027-10-31",1449,6],["2027-11-29",1449,7],["2027-12-29",1449,8]];
 function getHijriDateStr(d){
   try{
     var ymd=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Istanbul'}).format(d);
@@ -5454,11 +5604,11 @@ function populateCitySelects(){
 
 /* ===== Bildirimler: durum (sadece mesaideyken) + namaz vakti ===== */
 function notifGet(k){
-  var d={status:true,prayer:false,pull:false,toolsAuto:true},n=(S.settings&&S.settings.notif)||{};
+  var d={status:true,prayer:false,pull:false,toolsAuto:true,holy:true},n=(S.settings&&S.settings.notif)||{};
   if(k==='steps')return !!(S.settings&&S.settings.steps);
   return n[k]===undefined?d[k]:!!n[k];
 }
-var NOTIF_IDS={setNotifStatus:'status',setNotifPrayer:'prayer',prayerNotifTab:'prayer',setNotifPull:'pull',setToolsAuto:'toolsAuto'};
+var NOTIF_IDS={setNotifStatus:'status',setNotifPrayer:'prayer',prayerNotifTab:'prayer',setNotifPull:'pull',setNotifHoly:'holy',setToolsAuto:'toolsAuto'};
 function syncNotifSettings(){
   Object.keys(NOTIF_IDS).forEach(function(id){
     var el=$('#'+id);if(el)el.checked=notifGet(NOTIF_IDS[id]);
@@ -5535,6 +5685,9 @@ function pushNotifs(){
         var pd=prayerNotifData();
         jobs.push(reg.showNotification(pd.title,{body:pd.body,tag:'hb-prayer',icon:'moon-192.png',badge:'moon-badge-96.png',silent:true,requireInteraction:false,renotify:false}));
       }else{jobs.push(closeTagged(reg,'hb-prayer'))}
+      var hn=notifGet('holy')?holyNotifData():null;
+      if(hn){var hkey='hb-holy-n-'+dk(new Date())+'-'+hn.title;
+        if(!lsGet(hkey)){lsSet(hkey,'1');jobs.push(reg.showNotification(hn.title,{body:hn.body,tag:'hb-holy',icon:'moon-192.png',badge:'moon-badge-96.png',silent:false,requireInteraction:false}))}}
       return Promise.all(jobs);
     }).catch(function(){});
   }catch(e){}
@@ -5670,7 +5823,7 @@ function lbFlush(){
 }
 function lbSubmit(g,score){
   try{if(score>0&&g!=='pquiz'&&g!=='reflex'&&g!=='mental')arenaMark(g)}catch(e){}
-  if(!(score>0))return;
+  if(!(score>=0))return;
   var rec=Math.round(score);
   if(!LB_CFG.url||!lbName()||lbBadName(lbName())||navigator.onLine===false){lbEnqueue(g,rec);return}
   lbSend(g,rec).catch(function(){lbEnqueue(g,rec)});
@@ -5740,7 +5893,7 @@ function lbRender(){
         if(rows.length===1000&&Object.keys(best).length<20&&off<30000)return page()})}
   page().then(function(){
     if(tok!==LB_TOK)return;
-    var top=Object.keys(best).map(function(u){return {u:u,s:best[u]}}).sort(function(a,b){return b.s-a.s}).slice(0,20);
+    var top=Object.keys(best).map(function(u){return {u:u,s:best[u]}}).filter(function(r){return r.s>0}).sort(function(a,b){return b.s-a.s}).slice(0,20);
     var note=LB_PER==='day'?'Bugünün sıralaması · 00.00\'da sıfırlanır':'Tüm zamanların sıralaması';
     $('#lbInfo').textContent=top.length?note:(LB_PER==='day'?'Bugün henüz skor yok. İlk sen ol!':'Bu oyunda henüz skor yok. İlk sen ol!');
     list.innerHTML=top.map(function(r,i){return lbCard(i+1,r.u,r.s,r.u===me)}).join('');
@@ -5927,9 +6080,16 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 
 
 var APP_VERSION='';
-var APP_VER_NO='63';
+var APP_VER_NO='65';
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
 var APP_NEW=[
+  ['📊','Her oynayan puan kazanır','Lig ve takım puanında oyunu oynayan herkes puan alıyor: her oyun için 20 katılım puanı + en iyi skorunun yüzdelik dilimine göre en fazla 80 puan.'],
+  ['🕒','Unutulan çıkış artık sayılıyor','Çıkış girilmeyen gün gün sonuna kadar sayılır. Bugün ekranında dünkü eksik çıkış uyarısı çıkar; Kayıtlar’dan düzeltebilirsin.'],
+  ['📅','Aylık takvim','Kayıtlar’da takvim ay görünümünde: normal mesai günleri mavi, fazla mesai günleri turuncu. Gün detayı altta.'],
+  ['🧭','Giriş–çıkış ve mola özeti','Günün ilk girişi, son çıkışı, mola sayısı ve toplam molası istatistiklerde tam görünüyor.'],
+  ['🌙','Mübarek günler takvimi','Namaz sekmesinde Üç Aylar, kandiller, bayramlar ve Ramazan. Diyanet 2026–2027 tarihleriyle.'],
+  ['🌟','Mübarek gün tebriği ve hatırlatma','Mübarek günde namaz sekmesinde tebrik çıkar; 3 gün önceden hatırlatır. Bildirim ayarlarından kapatılabilir.'],
+  ['💾','Veri güvenliği','Bozuk kayıt verisi silinmeden yedeklenir; kayıt yapılamazsa uyarı çıkar.'],
   ['🎯','Tuş ve ekran düzeni','Tetris ve Yılan\'da yön tuşları büyüdü ve birbirinden ayrıldı; Refleks ekrana sığıyor.'],
   ['🐢','Kaplumbağa ve soru blokları','Ezilen kaplumbağa ters dönüp düşüyor; soru bloklarının altı artık her zaman vurulabilir.'],
   ['🎮','Tuş düzeni seçimi','Süper Hamam Böcüğü\'nde yön tuşları sağda ya da solda olabilir; ⇄ düğmesiyle değiştir.'],
@@ -6105,6 +6265,7 @@ function renderPrayerTab(){
   renderZikir();
   renderWisdom();
   syncPQuizScore();
+  renderHolyBanner();
 }
 
 /* Sofi Böcek: Dokununca söz değiştirir + 5 kez art arda dokununca Gizli Manevi Hazine Odası açılır */

@@ -1,5 +1,5 @@
 /* Hamam Böceği service worker: çevrimdışı açılış + bildirim düğmeleri (mola / dönüş) */
-var CACHE='hamam-bocegi-v3';
+var CACHE='hamam-bocegi-v4';
 var SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).catch(function(){}));
