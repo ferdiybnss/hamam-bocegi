@@ -1308,6 +1308,12 @@ function target(k){
   var b=block(pd(k).getDay());if(!b||!b.on)return 0;
   return Math.max(0,toSec(b.end)-toSec(b.start)-brkTarget(k));
 }
+function fmtMin(sec){
+  var m=Math.round(sec/60);
+  if(m<=60)return m+' dk';
+  var h=Math.floor(m/60),r=m%60;
+  return h+' sa'+(r?' '+r+' dk':'');
+}
 function otGrace(){var g=S.settings.otGrace;return (g==null?20:+g)*60}
 function otSecs(k){
   var c=calc(k),today=k===dk(new Date());
@@ -1347,8 +1353,8 @@ function statsCore(k){
     (c.autoEnd?stat('Uyarı','Çıkış girilmedi','gün sonuna kadar sayıldı · kayıttan düzelt','wide warn'):'')+
     stat('Çalışma',hm(c.work))+stat('Mola',hm(c.brk),'hedef '+hm(brkTarget(k)))+
     stat('Net mesai',hm(c.net),tg?'hedef '+hm(tg)+' · %'+pct:'bugün çalışma günü değil','net wide')+
-    stat('Mesai',ot>0?'+'+Math.round(ot/60)+' dk':'0 dk',ot>otGrace()?'takvimde turuncu':(ot>0?'tolerans içinde · takvimde mavi':'vardiya çıkışında'))+
-    stat('Hedef üstü',over?'+'+Math.round(over/60)+' dk':'0 dk',over?'net hedefin üstü':'net hedef dolunca burada','wide');
+    stat('Mesai',ot>0?'+'+fmtMin(ot):'0 dk',ot>otGrace()?'takvimde turuncu':(ot>0?'tolerans içinde · takvimde mavi':'vardiya çıkışında'))+
+    stat('Hedef üstü',over?'+'+fmtMin(over):'0 dk',over?'net hedefin üstü':'net hedef dolunca burada','wide');
 }
 function listHtml(k){
   var ev=calc(k).ev;
