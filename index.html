@@ -1166,6 +1166,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
 <div class="slot"><b>Hafta içi (Pzt–Cum)</b><label class="ck"><input type="checkbox" id="onWd"> Bu günlerde çalışıyorum</label><div class="two"><label>Giriş<input type="time" id="wdS"></label><label>Çıkış<input type="time" id="wdE"></label></div><label>Mola hakkı (dakika)<input type="number" id="wdB" min="0" max="480"></label></div>
 <div class="slot"><b>Cumartesi</b><label class="ck"><input type="checkbox" id="onSat"> Bu günlerde çalışıyorum</label><div class="two"><label>Giriş<input type="time" id="satS"></label><label>Çıkış<input type="time" id="satE"></label></div><label>Mola hakkı (dakika)<input type="number" id="satB" min="0" max="480"></label></div>
 <div class="slot"><b>Pazar</b><label class="ck"><input type="checkbox" id="onSun"> Bu günlerde çalışıyorum</label><div class="two"><label>Giriş<input type="time" id="sunS"></label><label>Çıkış<input type="time" id="sunE"></label></div><label>Mola hakkı (dakika)<input type="number" id="sunB" min="0" max="480"></label></div>
+<label>Takvim toleransı (bu süreye kadar mesai takvimde mavi kalır, aşılırsa turuncu olur)<input type="number" id="setOtGrace" min="0" max="180" step="5"></label>
 <p style="margin:0" id="setHint"></p>
 <button class="btn pri" id="btnSaveSet">Kaydet</button>
 </div></div></details>
@@ -1307,6 +1308,16 @@ function target(k){
   var b=block(pd(k).getDay());if(!b||!b.on)return 0;
   return Math.max(0,toSec(b.end)-toSec(b.start)-brkTarget(k));
 }
+function otGrace(){var g=S.settings.otGrace;return (g==null?20:+g)*60}
+function otSecs(k){
+  var c=calc(k),today=k===dk(new Date());
+  if(c.firstIn===null)return 0;
+  var out=c.lastOut!==null?c.lastOut:(today?nowSec():(c.autoEnd?86400:null));
+  if(out===null)return 0;
+  var b=block(pd(k).getDay());
+  if(!b||!b.on)return Math.max(0,out-c.firstIn);
+  return Math.max(0,out-toSec(b.end));
+}
 function clk(x){x=Math.round(x)%86400;return pad(Math.floor(x/3600))+':'+pad(Math.floor(x%3600/60))}
 function leaveSecs(k){
   return S.leaves.filter(function(l){return l.date===k}).reduce(function(a,l){
@@ -1328,6 +1339,7 @@ function statsHtml(k){
   return statsCore(k);
 }
 function statsCore(k){
+  var ot=otSecs(k);
   var c=calc(k),tg=target(k),pct=tg?Math.round(c.net/tg*100):0,over=(tg&&c.net>tg)?c.net-tg:0;
   var gc=c.firstIn!==null?clk(c.firstIn)+' – '+(c.lastOut!==null?clk(c.lastOut):(c.autoEnd?'çıkış yok':'devam ediyor')):'kayıt yok';
   var nb=c.ev.filter(function(e){return e.type==='breakStart'}).length;
@@ -1335,7 +1347,8 @@ function statsCore(k){
     (c.autoEnd?stat('Uyarı','Çıkış girilmedi','gün sonuna kadar sayıldı · kayıttan düzelt','wide warn'):'')+
     stat('Çalışma',hm(c.work))+stat('Mola',hm(c.brk),'hedef '+hm(brkTarget(k)))+
     stat('Net mesai',hm(c.net),tg?'hedef '+hm(tg)+' · %'+pct:'bugün çalışma günü değil','net wide')+
-    stat('Fazla çalışma',over?'+'+Math.round(over/60)+' dk':'0 dk',over?'hedef dolduktan sonra':'hedef dolunca burada görünür','wide');
+    stat('Mesai',ot>0?'+'+Math.round(ot/60)+' dk':'0 dk',ot>otGrace()?'takvimde turuncu':(ot>0?'tolerans içinde · takvimde mavi':'vardiya çıkışında'))+
+    stat('Hedef üstü',over?'+'+Math.round(over/60)+' dk':'0 dk',over?'net hedefin üstü':'net hedef dolunca burada','wide');
 }
 function listHtml(k){
   var ev=calc(k).ev;
@@ -1389,7 +1402,7 @@ function renderToday(){
   var lk=JSON.stringify(c.ev);if(lk!==listKey){listKey=lk;$('#todayList').innerHTML=listHtml(k)}
 }
 var calYM=null;
-function dayMark(k){if(S.leaves.some(function(l){return l.date===k}))return 'l';var c=calc(k);if(c.firstIn===null)return '';var tg=target(k);var over=(tg&&c.net>tg)||extraSecs(k)>0;return over?'o':'n'}
+function dayMark(k){if(S.leaves.some(function(l){return l.date===k}))return 'l';var c=calc(k);if(c.firstIn===null)return '';var over=otSecs(k)>otGrace()||extraSecs(k)>0;return over?'o':'n'}
 function calShift(n){var p=(calYM||logDate.slice(0,7)).split('-');var d=new Date(+p[0],+p[1]-1+n,1);calYM=dk(d).slice(0,7);renderLog()}
 function renderMonthCal(){
   var ym=(calYM||logDate.slice(0,7)).split('-'),y=+ym[0],m=+ym[1]-1;
@@ -1782,6 +1795,7 @@ var BL=[['wd','Wd','Hafta içi'],['sat','Sat','Cumartesi'],['sun','Sun','Pazar']
 function buildSettings(){var sc=S.settings.sched;
   BL.forEach(function(x){var b=sc[x[0]];$('#on'+x[1]).checked=!!b.on;$('#'+x[0]+'S').value=b.start;$('#'+x[0]+'E').value=b.end;$('#'+x[0]+'B').value=(b.brk==null?60:b.brk)});
   if($('#setPrayerOn'))$('#setPrayerOn').checked=(S.settings.prayerTab!==false);
+  if($('#setOtGrace'))$('#setOtGrace').value=(S.settings.otGrace==null?20:S.settings.otGrace);
   populateCitySelects();
   hint();syncSound();renderSlots()}
 if($('#setPrayerOn')){
@@ -1807,7 +1821,7 @@ $('#btnSaveSet').onclick=function(){
     if(on&&(!st||!en||toSec(en)<=toSec(st)))ok=false;
     sc[x[0]]={on:on,start:st||'08:00',end:en||'18:00',brk:Math.max(0,+$('#'+x[0]+'B').value||0)}});
   if(!ok){toast('Açık günlerde çıkış saati girişten sonra olmalı');return}
-  S.settings=Object.assign({},S.settings,{sched:sc});
+  S.settings=Object.assign({},S.settings,{sched:sc,otGrace:Math.max(0,+$('#setOtGrace').value||0)});
   save();renderAll();toast('Ayarlar kaydedildi')};
 
 /* ---------- Yedek ve Excel ---------- */
