@@ -103,13 +103,15 @@ details.sum .stat.net{background:var(--accent)}
 .mcal button.o{background:#ea580c;border-color:#c2410c;color:#fff}
 .mcal button.h{background:#f59e0b;border-color:#d97706;color:#1c1917}
 .mcal button.u{background:rgba(124,58,237,.35);border-color:#7c3aed}
+.mcal button.l{background:#facc15;border-color:#ca8a04;color:#1c1917}
 .mcal button.wd::after{content:'!';position:absolute;top:1px;right:4px;font-size:10px;font-weight:900;color:#fde047}
 .mcal button.tod{text-decoration:underline;text-underline-offset:3px}
 .mcal button.sel{outline:3px solid var(--accent);outline-offset:1px}
 .mcal-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:8px 0 2px}
 .mcal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
-.lg-n{background:#2563eb}.lg-o{background:#ea580c}.lg-h{background:#f59e0b}.lg-u{background:rgba(124,58,237,.55)}.lg-w{background:#fde047;color:#1c1917;font:900 10px/12px var(--f-display);text-align:center}
+.lg-n{background:#2563eb}.lg-o{background:#ea580c}.lg-h{background:#f59e0b}.lg-u{background:rgba(124,58,237,.55)}.lg-l{background:#facc15}.lg-w{background:#fde047;color:#1c1917;font:900 10px/12px var(--f-display);text-align:center}
 .stat.warn{border-color:#f97316}.stat.warn b{color:#f97316}
+.stat.leave{border-color:#facc15}.stat.leave b{color:#facc15}
 .holy-banner{margin:6px 0 10px;padding:12px 14px;border-radius:14px;border:1px solid #f59e0b;background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(124,58,237,.18));font-size:14px;line-height:1.45}
 .holy-banner b{display:block;font:800 16px var(--f-display)}
 .holy-banner small{display:block;color:var(--muted);margin-top:3px}
@@ -620,7 +622,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   <div class="mcal-head"><button class="btn" id="cPrev" aria-label="Önceki ay">‹</button><strong id="cTitle"></strong><button class="btn" id="cNext" aria-label="Sonraki ay">›</button></div>
   <div class="mcal-dow"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
   <div class="mcal" id="monthCal"></div>
-  <div class="mcal-legend"><span><i class="lg-n"></i>Normal mesai</span><span><i class="lg-o"></i>Fazla mesai</span><span><i class="lg-w">!</i>Çıkış eksik</span></div>
+  <div class="mcal-legend"><span><i class="lg-n"></i>Normal mesai</span><span><i class="lg-o"></i>Fazla mesai</span><span><i class="lg-l"></i>İzinli</span><span><i class="lg-w">!</i>Çıkış eksik</span></div>
   <div class="grid" id="logStats"></div>
   <div class="row sp" style="margin:16px 0 8px"><h2 style="margin:0">Kayıtlar</h2><button class="btn" id="btnAddLog">＋ Kayıt ekle</button></div>
   <ul class="list" id="logList"></ul>
@@ -1316,7 +1318,16 @@ function extraSecs(k){
 
 /* ---------- Render ---------- */
 function stat(label,val,sub,cls){return '<div class="stat '+(cls||'')+'"><small>'+label+'</small><b>'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>'}
+function leaveText(k){
+  return S.leaves.filter(function(l){return l.date===k}).map(function(l){
+    return l.kind==='daily'?'Tam gün izin':('Saatlik izin '+l.start+'–'+l.end)}).join(' · ');
+}
 function statsHtml(k){
+  var lt=leaveText(k);
+  if(lt)return stat('İzin','İzinlisiniz',lt,'wide leave')+statsCore(k);
+  return statsCore(k);
+}
+function statsCore(k){
   var c=calc(k),tg=target(k),pct=tg?Math.round(c.net/tg*100):0,over=(tg&&c.net>tg)?c.net-tg:0;
   var gc=c.firstIn!==null?clk(c.firstIn)+' – '+(c.lastOut!==null?clk(c.lastOut):(c.autoEnd?'çıkış yok':'devam ediyor')):'kayıt yok';
   var nb=c.ev.filter(function(e){return e.type==='breakStart'}).length;
@@ -1378,7 +1389,7 @@ function renderToday(){
   var lk=JSON.stringify(c.ev);if(lk!==listKey){listKey=lk;$('#todayList').innerHTML=listHtml(k)}
 }
 var calYM=null;
-function dayMark(k){var c=calc(k);if(c.firstIn===null)return '';var tg=target(k);var over=(tg&&c.net>tg)||extraSecs(k)>0;return over?'o':'n'}
+function dayMark(k){if(S.leaves.some(function(l){return l.date===k}))return 'l';var c=calc(k);if(c.firstIn===null)return '';var tg=target(k);var over=(tg&&c.net>tg)||extraSecs(k)>0;return over?'o':'n'}
 function calShift(n){var p=(calYM||logDate.slice(0,7)).split('-');var d=new Date(+p[0],+p[1]-1+n,1);calYM=dk(d).slice(0,7);renderLog()}
 function renderMonthCal(){
   var ym=(calYM||logDate.slice(0,7)).split('-'),y=+ym[0],m=+ym[1]-1;
@@ -6082,7 +6093,8 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 var APP_VERSION='';
 var APP_VER_NO='65';
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
-var APP_NEW=[
+var APP_LATEST=[
+  ['🏖️','İzinli günler takvimde','İzin kaydı olan günler takvimde sarı görünüyor ve gün detayında “İzinlisiniz” yazıyor.'],
   ['📊','Her oynayan puan kazanır','Lig ve takım puanında oyunu oynayan herkes puan alıyor: her oyun için 20 katılım puanı + en iyi skorunun yüzdelik dilimine göre en fazla 80 puan.'],
   ['🕒','Unutulan çıkış artık sayılıyor','Çıkış girilmeyen gün gün sonuna kadar sayılır. Bugün ekranında dünkü eksik çıkış uyarısı çıkar; Kayıtlar’dan düzeltebilirsin.'],
   ['📅','Aylık takvim','Kayıtlar’da takvim ay görünümünde: normal mesai günleri mavi, fazla mesai günleri turuncu. Gün detayı altta.'],
@@ -6090,6 +6102,8 @@ var APP_NEW=[
   ['🌙','Mübarek günler takvimi','Namaz sekmesinde Üç Aylar, kandiller, bayramlar ve Ramazan. Diyanet 2026–2027 tarihleriyle.'],
   ['🌟','Mübarek gün tebriği ve hatırlatma','Mübarek günde namaz sekmesinde tebrik çıkar; 3 gün önceden hatırlatır. Bildirim ayarlarından kapatılabilir.'],
   ['💾','Veri güvenliği','Bozuk kayıt verisi silinmeden yedeklenir; kayıt yapılamazsa uyarı çıkar.'],
+];
+var APP_NEW=[
   ['🎯','Tuş ve ekran düzeni','Tetris ve Yılan\'da yön tuşları büyüdü ve birbirinden ayrıldı; Refleks ekrana sığıyor.'],
   ['🐢','Kaplumbağa ve soru blokları','Ezilen kaplumbağa ters dönüp düşüyor; soru bloklarının altı artık her zaman vurulabilir.'],
   ['🎮','Tuş düzeni seçimi','Süper Hamam Böcüğü\'nde yön tuşları sağda ya da solda olabilir; ⇄ düğmesiyle değiştir.'],
@@ -6117,7 +6131,7 @@ var APP_NEW=[
   ['📜','Oyun salonu kaydırma','Oyun salonunda kaydırınca arkadaki sayfa artık kaymıyor.'],
   ['🚶','Araçlarda Adım Sayar','Adım Sayar kartı kapalı geliyor; başlığa basınca açılıyor.'],
   ['📊','Adil lig puanı','Oyunların puan farkları lig puanını bozmuyor; her oyun yüzdelik dilimiyle eşit katkı veriyor.']
-];
+]
 
 var APP_CHANGES=[
   'Namaz sayacı her saniye dakika ve saniye olarak güncellenir.',
@@ -6131,7 +6145,7 @@ var APP_CHANGES=[
   'Yukarıdan aşağı çekince açılan Molaya çık paneli isteğe bağlı: Ayarlar › Bildirim\'den açılır.',
   'Araçlar: 📐 Su Terazisi ve 🏅 Genel Sıralama.'
 ];
-APP_VERSION='n'+(function(x){var h=5381;for(var i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return h.toString(36)})(JSON.stringify([APP_NEW,APP_CHANGES]));
+APP_VERSION='n'+(function(x){var h=5381;for(var i=0;i<x.length;i++)h=((h*33)^x.charCodeAt(i))>>>0;return h.toString(36)})(JSON.stringify([APP_LATEST,APP_NEW,APP_CHANGES]));
 function syncToolsTabVisibility(){
   var on=!!(S.settings&&S.settings.toolsTab===true);
   var b=$('#tabBtnTools');if(b)b.hidden=!on;
@@ -6156,13 +6170,13 @@ function showUpdSheet(){
     '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:20px;max-width:380px;width:100%;max-height:84vh;overflow:auto;font:14px/1.4 system-ui,sans-serif">'+
     '<div style="background:linear-gradient(135deg,#f59e0b,#ec4899);padding:18px 16px;color:#fff;border-radius:20px 20px 0 0"><div style="font-size:30px">🆕</div><div style="font-weight:800;font-size:20px">Yenilikler</div><div style="opacity:.9;font-size:12px">Sürüm v'+APP_VER_NO+' · Kayıtların silinmedi</div></div>'+
     '<div style="padding:12px;display:grid;gap:8px">'+
-    APP_NEW.map(function(c){return '<div style="display:flex;gap:10px;align-items:flex-start;background:#1e293b;border-radius:12px;padding:10px"><span style="font-size:22px">'+c[0]+'</span><div><b style="display:block;font-size:14px">'+c[1]+'</b><span style="font-size:12.5px;color:#94a3b8">'+c[2]+'</span></div></div>'}).join('')+
-    '<details style="font-size:12px;color:#94a3b8"><summary style="cursor:pointer">Eski güncellemeler</summary><ul style="padding-left:18px;margin:6px 0">'+APP_CHANGES.slice(1,9).map(function(c){return '<li style="margin-bottom:3px">'+c+'</li>'}).join('')+'</ul></details>'+
+    APP_LATEST.map(function(c){return '<div style="display:flex;gap:10px;align-items:flex-start;background:#1e293b;border-radius:12px;padding:10px"><span style="font-size:22px">'+c[0]+'</span><div><b style="display:block;font-size:14px">'+c[1]+'</b><span style="font-size:12.5px;color:#94a3b8">'+c[2]+'</span></div></div>'}).join('')+
+    '<details style="font-size:12px;color:#94a3b8"><summary style="cursor:pointer">Eski güncellemeler</summary><ul style="padding-left:18px;margin:6px 0">'+APP_NEW.map(function(c){return '<li style="margin-bottom:3px">'+c[1]+': '+c[2]+'</li>'}).join('')+APP_CHANGES.slice(1,9).map(function(c){return '<li style="margin-bottom:3px">'+c+'</li>'}).join('')+'</ul></details>'+
     '<button type="button" id="updOk" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:0;border-radius:12px;padding:11px;font-weight:800;font-size:15px;width:100%">Harika, başlayalım!</button></div></div></div>';
   document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('updOk').onclick=function(){document.getElementById('updSheet').remove()};
 }
-function renderNews(){var el=$('#newsBox');if(!el)return;el.innerHTML='<b>🆕 Yenilikler · v'+APP_VER_NO+'</b><ul style="padding-left:18px;margin:6px 0">'+APP_NEW.map(function(c){return '<li style="margin-bottom:3px">'+c[0]+' <b>'+c[1]+'</b>: '+c[2]+'</li>'}).join('')+'</ul>'}
+function renderNews(){var el=$('#newsBox');if(!el)return;el.innerHTML='<b>🆕 Yenilikler · v'+APP_VER_NO+'</b><ul style="padding-left:18px;margin:6px 0">'+APP_LATEST.map(function(c){return '<li style="margin-bottom:3px">'+c[0]+' <b>'+c[1]+'</b>: '+c[2]+'</li>'}).join('')+'</ul>'}
 renderNews();
 var appVerEl=$('#appVerFoot');if(appVerEl)appVerEl.textContent='Hamam Böceği · v'+APP_VER_NO;
 /* Geri bildirim: kullanıcı → yönetici (Supabase feedback_submit) */
