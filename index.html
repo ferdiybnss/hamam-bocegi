@@ -111,6 +111,44 @@ details.sum .stat.net{background:var(--accent)}
 .mcal-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
 .lg-n{background:#2563eb}.lg-o{background:#ea580c}.lg-h{background:#f59e0b}.lg-u{background:rgba(124,58,237,.55)}.lg-l{background:#facc15}.lg-w{background:#fde047;color:#1c1917;font:900 10px/12px var(--f-display);text-align:center}
 .stat.warn{border-color:#f97316}.stat.warn b{color:#f97316}
+.colb{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:6;width:58px;height:58px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:2px solid #86efac;background:radial-gradient(circle at 35% 30%,#dcfce7,#4ade80 55%,#15803d);box-shadow:0 8px 20px rgba(34,197,94,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:26px;padding:0}
+.colb-n{position:absolute;bottom:-6px;right:-4px;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:#0f172a;color:#fff;font:800 11px/20px var(--f-display);text-align:center;border:1px solid #86efac}
+.colony-full{position:fixed;inset:0;z-index:1100;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:auto}
+.colony-full[hidden]{display:none}
+.cf-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 16px var(--f-display)}
+.colony-full .col-stage{flex:1 1 0;min-height:220px;height:auto;margin:0}
+.colony-full .col-fact{min-height:44px;font-size:14px}
+.colony{margin:12px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;position:relative;z-index:2}
+.col-head{display:flex;justify-content:space-between;align-items:center;font:700 14px var(--f-display)}
+.col-stage{position:relative;height:150px;border-radius:12px;overflow:hidden;margin:8px 0}
+.col-stage canvas{width:100%;height:100%;display:block}
+.col-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.col-btns .btn{min-width:98px}
+.col-fact{font-size:13px;color:var(--muted);margin:8px 0 0;min-height:40px;text-align:center;line-height:1.4}
+.cf-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cf-title{display:block;font:800 17px var(--f-display)}
+.cf-sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.cf-acts{display:flex;gap:8px}
+.cf-acts .btn{min-width:44px;padding:8px 10px}
+.cf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cf-st{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.cf-st small{display:block;color:var(--muted);font-size:11px;letter-spacing:.3px}
+.cf-st b{font:800 20px var(--f-display);color:var(--fg)}
+.cf-week{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cf-day{width:34px;padding:6px 0;border-radius:10px;text-align:center;border:1px solid var(--line);background:var(--surface);font-weight:700}
+.cf-day.on{background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border-color:#166534}
+.cf-day.today{outline:2px solid #facc15;outline-offset:1px}
+.cf-info{position:absolute;inset:0;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.cf-info[hidden]{display:none}
+.cf-info-head{display:flex;justify-content:space-between;align-items:center;font:800 17px var(--f-display)}
+.cf-sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cf-sec b{font:700 14px var(--f-display)}
+.cf-sec p{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.colony-full{overflow:hidden}
+@keyframes cyshake{0%,100%{transform:translate(0,0) rotate(0)}10%{transform:translate(-7px,3px) rotate(-1.2deg)}20%{transform:translate(8px,-4px) rotate(1.4deg)}30%{transform:translate(-9px,2px) rotate(-1deg)}40%{transform:translate(7px,-3px) rotate(1deg)}50%{transform:translate(-6px,4px)}60%{transform:translate(5px,-2px)}70%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}90%{transform:translate(-1px,1px)}}
+.cy-shake{animation:cyshake .9s linear 1}
+.colony-full .col-stage{border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+.colony-full .col-fact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--fg);font-size:13px;min-height:0}
 .stat.netsplit{display:flex;padding:0;overflow:hidden}
 .netsplit .ns-l,.netsplit .ns-r{flex:1 1 50%;min-width:0;padding:12px 14px}
 .netsplit .ns-l{border-right:1px solid rgba(255,255,255,.3)}
@@ -593,6 +631,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     <div class="roachwrap roach-idle" id="roachWrap" role="img" aria-label="Özelleştirilebilir hamam böceği">
       <svg id="roachSvg" class="rsvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
     </div>
+    <button type="button" class="colb" id="colOpen" aria-label="Hamam böceği kolonisini aç"><span class="colb-ic">🪳</span><span class="colb-n" id="colBadge">0</span></button>
     <button type="button" class="wdrop" id="waterDrop" aria-label="Su takibi: bardak menüsünü aç">💧<span class="wdb" id="waterDropBadge">0/8</span></button>
     <div class="timers">
       <div class="tbox"><small>Net mesai süresi</small><b id="tWork">00:00:00</b></div>
@@ -600,6 +639,29 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
     </div>
     <div class="banner" id="alertDead" hidden><span id="alertTxt"></span></div>
   </section>
+  <div class="colony-full" id="colony" hidden role="dialog" aria-label="Hamam böceği kolonisi">
+    <div class="cf-head">
+      <div><b class="cf-title">🪳 Hamam Böceği Kolonisi</b><small class="cf-sub">Her gün uğra, koloni büyüsün</small></div>
+      <div class="cf-acts"><button type="button" class="btn" id="colInfoBtn" aria-label="Koloni nasıl çalışır">ℹ️</button><button type="button" class="btn" id="colClose" aria-label="Kapat">✕</button></div>
+    </div>
+    <div class="cf-stats">
+      <div class="cf-st"><small>Böcek</small><b id="colN">0</b></div>
+      <div class="cf-st"><small>Ziyaret günü</small><b id="colDays">0</b></div>
+      <div class="cf-st"><small>Bu hafta</small><b id="colWk">0/7</b></div>
+    </div>
+    <div class="cf-week" id="colWeek"></div>
+    <div class="col-stage" id="colStage"><canvas id="colC"></canvas></div>
+    <div class="col-btns"><button type="button" class="btn" id="colSal">🌪️ Sal</button><button type="button" class="btn pri" id="colTopla" hidden>🧺 Topla</button><button type="button" class="btn" id="colFact">💡 Bilgi</button></div>
+    <p class="col-fact" id="colFactTxt"></p>
+    <div class="cf-info" id="colInfo" hidden>
+      <div class="cf-info-head"><b>🪳 Koloni nasıl çalışır?</b><button type="button" class="btn" id="colInfoClose">✕</button></div>
+      <div class="cf-sec"><b>🌱 Büyüme</b><p>Her gün uygulamayı açtığında koloniye bir böcek katılır.</p></div>
+      <div class="cf-sec"><b>🎁 Ödüller</b><p>Pazartesi–Cuma her gün gelirsen Cumartesi ya da Pazar gelişinde <i>+3</i> böcek kazanırsın. Cumartesi günü de gelip 6 günü tamamlarsan ayrıca <i>+2</i>. Pazar ziyareti her hafta <i>+3</i> böcek verir.</p></div>
+      <div class="cf-sec"><b>🥀 Kayıp</b><p>Uğramadığın her 2 gün için 1 böcek kaybolur. Böcekler birikir, dolayısıyla düzenli girmek en iyisi.</p></div>
+      <div class="cf-sec"><b>🌪️ Sal ve Topla</b><p>Sal ile böcekler ana sayfaya dağılır. Topla ile hepsi LÜLÜLÜ diyerek yuvasına döner.</p></div>
+      <div class="cf-sec"><b>⚙️ Kapatma</b><p>Ayarlar’dan “Hamam böceği kolonisini kapat” seçeneğiyle damlayı gizleyebilirsin. Böcek sayın korunur.</p></div>
+    </div>
+  </div>
 
   <section class="ctrl">
     <button class="big main" id="btnMain"></button>
@@ -981,6 +1043,7 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
       <button type="button" class="btn" id="admModeTeams">🛡️ Takımlar</button>
       <button type="button" class="btn" id="admModeFb">💬 Geri bildirim</button>
       <button type="button" class="btn" id="admModeTime">⏱️ Süreler</button>
+      <button type="button" class="btn" id="admModeCol">🪳 Koloni</button>
     </div>
 
     <div class="two" style="margin-bottom:10px">
@@ -992,6 +1055,15 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
       </label>
     </div>
 
+    <div id="admColBox" hidden style="margin-bottom:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)">
+      <p class="sub" style="margin:0 0 8px;font-size:12px">Bu cihazdaki hamam böceği kolonisi. Manuel sayı kapatılana kadar geçerli; kapatınca kolonide olması gereken gerçek sayıya döner.</p>
+      <div id="admColInfo" style="font-size:13px;margin-bottom:8px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="number" id="admColN" min="0" max="5000" placeholder="Böcek sayısı" style="flex:1;min-width:120px;padding:8px">
+        <button type="button" class="btn pri" id="admColSet">Uygula</button>
+        <button type="button" class="btn" id="admColOff">Manuel girişi kapat</button>
+      </div>
+    </div>
     <div id="admAccTools" hidden style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px">
       <label>Sıralama <select id="admAccSort" style="margin-left:4px"><option value="alpha">🔤 Alfabetik</option><option value="new">🆕 En yeni kayıt</option></select></label>
       <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="admAccOnline"> 🟢 Sadece çevrim içi</label>
@@ -1224,6 +1296,9 @@ body.vip-sofi .glow{background:rgba(16,185,129,.28)!important}
   <label class="ck"><input type="checkbox" id="setNotifPrayer"> Namaz vakti bildirimi (kalan süre ve günün vakitleri)</label>
   <label class="ck"><input type="checkbox" id="setNotifPull"> Yukarıdan aşağı çekince Molaya çık / Moladan dön paneli</label>
   <label class="ck"><input type="checkbox" id="setNotifHoly"> Mübarek gün hatırlatması (3 gün önceden ve o gün tebrik)</label>
+  <label class="ck"><input type="checkbox" id="setColOff"> 🪳 Hamam böceği kolonisini kapat (ana sayfada gizlenir, böcekler korunur)</label>
+  <label class="ck"><input type="checkbox" id="setColTouch"> 🐜 Koloni böcekleriyle etkileşim (dokununca tepki verirler)</label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0">🔤 Böcek balonu yazı boyutu <select id="setColTxt"><option value="k">Küçük</option><option value="o">Orta</option><option value="b">Büyük</option></select></label>
   <div class="row"><button type="button" class="btn" id="btnNotifPerm">🔔 Bildirim iznini ver</button></div>
 </div></details>
 <details class="sec"><summary>🎬 Tanıtım & Kurulum</summary><div class="secbody"><div id="newsBox" style="font-size:13px;margin-bottom:10px"></div><div class="row"><button class="btn" id="btnTourAgain">Tanıtımı tekrar göster</button><button class="btn" id="btnNews">🆕 Yenilikler</button><button class="btn pri" id="btnInstallGuide">📲 Masaüstüne / Ana Ekrana Ekle</button></div></div></details>
@@ -3202,8 +3277,8 @@ function pixOpen(){
 }
 /* ---------- Süper Hamam Böcüğü: yan kaydırmalı platform (özgün) ---------- */
 function sbRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
-var SB_COLS=170,SB_ROWS=11,SB_NLEV=10;
-var SB_KINDS=[{k:'grow',w:0.3,ic:'🍄',col:'#dc2626'},{k:'life',w:0.2,ic:'💚',col:'#16a34a'},{k:'speed',w:0.25,ic:'⚡',col:'#eab308'},{k:'shield',w:0.25,ic:'🛡️',col:'#2563eb'}];
+var SB_COLS=250,SB_ROWS=11,SB_NLEV=10;
+var SB_KINDS=[{k:'grow',w:0.3,ic:'🍄',col:'#dc2626'},{k:'life',w:0.2,ic:'💚',col:'#16a34a'},{k:'speed',w:0.25,ic:'⚡',col:'#eab308'},{k:'shield',w:0.25,ic:'🛡️',col:'#2563eb'},{k:'gun',w:0,ic:'🔫',col:'#78716c'}];
 function sbPickKind(R){var r=R(),acc=0;for(var i=0;i<SB_KINDS.length;i++){acc+=SB_KINDS[i].w;if(r<acc)return SB_KINDS[i].k}return 'grow'}
 function sbGen(n){
   var R=sbRng(n*7919+17),L=110+n*10,gaps=[],plats=[],pipes=[],qbs=[],en=[];
@@ -3247,15 +3322,18 @@ function sbGen(n){
   for(x=24;x<L-12;x+=8+Math.floor(R()*7)){
     if(!nearGap(x,4)&&!isGap(x)&&!isGap(x+1)&&!occ(x,8)&&!occ(x+1,8))en.push(x);
   }
-  return {goal:L,gaps:gaps,plats:plats,pipes:pipes,qbs:qbs,enemies:en,espeed:0.03+n*0.003};
+  var mp={goal:L,gaps:gaps,plats:plats,pipes:pipes,qbs:qbs,enemies:en,espeed:0.03+n*0.003};
+  if(n===SB_NLEV)mp.boss={x0:L,x1:L+30};
+  return mp;
 }
 var SB_LEVELS=[null];for(var _n=1;_n<=SB_NLEV;_n++)SB_LEVELS.push(sbGen(_n));
 var SB={on:false,over:false,W:0,H:0,t:1,x:1,y:8.1,h:0.9,big:false,vx:0,vy:0,g:false,jumps:0,coy:0,jbuf:0,lives:3,coins:0,maxX:0,time:180,level:1,map:SB_LEVELS[1],
-  raf:null,last:0,inv:0,speedUntil:0,shieldUntil:0,en:[],cn:[],qb:[],items:[],cam:0,jp:false,l:false,r:false,win:false,msg:'',msgUntil:0,dist:0};
+  raf:null,last:0,inv:0,ammo:0,bul:[],boss:null,fire:false,face:1,fireCd:0,cel:null,conf:[],speedUntil:0,shieldUntil:0,en:[],cn:[],qb:[],items:[],cam:0,jp:false,l:false,r:false,win:false,msg:'',msgUntil:0,dist:0};
 function sbBest(){return +(lsGet('hb-sb-best')||0)}
 function sbSolid(c,r){
   var M=SB.map;
   if(c<0)return true;if(c>=SB_COLS||r<0)return false;
+  if(M.boss&&(c>=M.boss.x1||(SB.boss&&c===M.boss.x0-1)))return true;
   if(r>=9)return M.gaps.indexOf(c)<0;
   for(var i=0;i<M.pipes.length;i++){var p=M.pipes[i];if((c===p[0]||c===p[0]+1)&&r>=9-p[1])return true}
   for(var j=0;j<M.plats.length;j++){var q=M.plats[j];if(r===q[2]&&c>=q[0]&&c<=q[1])return true}
@@ -3270,7 +3348,7 @@ function sbBoxHit(x,y,w,h){
 function sbHit(x,y){return sbBoxHit(x,y,0.8,SB.h)}
 function sbCoinOk(cx,cy){return cy<9&&cy>0&&!sbSolid(Math.floor(cx),Math.floor(cy))}
 function sbLoadLevel(n){
-  SB.level=n;SB.map=SB_LEVELS[n];
+  SB.level=n;SB.map=SB_LEVELS[n];SB.boss=null;SB.bul=[];SB.fire=false;SB.cel=null;SB.conf=[];
   SB.x=1;SB.y=8.1;SB.h=0.9;SB.big=false;SB.vx=0;SB.vy=0;SB.g=false;SB.jumps=0;SB.coy=0;SB.jbuf=0;SB.inv=0;SB.cam=0;SB.jp=false;SB.items=[];SB.dist=0;
   SB.en=SB.map.enemies.map(function(c){return {x:c,y:8.2,dir:-1,alive:true}});
   SB.qb=SB.map.qbs.map(function(q){return {c:q[0],r:q[1],item:q[2],used:false}});
@@ -3279,7 +3357,8 @@ function sbLoadLevel(n){
   SB.map.plats.forEach(function(p){for(var c2=p[0];c2<=p[1];c2+=2){var cx2=c2+0.5,cy2=p[2]-0.8;if(sbCoinOk(cx2,cy2))SB.cn.push({x:cx2,y:cy2,got:false})}});
   SB.msg='Bölüm '+n+' / '+SB_NLEV;SB.msgUntil=Date.now()+2000;
 }
-function sbInit(){SB.lives=3;SB.coins=0;SB.maxX=0;SB.time=180;SB.win=false;SB.speedUntil=0;SB.shieldUntil=0;sbLoadLevel(1)}
+function sbDefaultLv(){return lsGet('hb-sb-boss')==='1'?SB_NLEV:1}
+function sbInit(lv){SB.lives=3;SB.coins=0;SB.maxX=0;SB.time=180;SB.win=false;SB.speedUntil=0;SB.shieldUntil=0;SB.ammo=0;sbLoadLevel(lv||1)}
 function sbStop(){SB.on=false;if(SB.raf){cancelAnimationFrame(SB.raf);SB.raf=null}}
 function sbSetSize(big){var feet=SB.y+SB.h;SB.big=big;SB.h=big?1.5:0.9;SB.y=feet-SB.h}
 function sbHurt(force){
@@ -3296,9 +3375,10 @@ function sbEnd(win){
   var score=SB.coins*10+Math.floor(SB.maxX)*2+(SB.level-1)*150+(win?300+Math.floor(SB.time)*2:0);
   var best=sbBest(),nb=score>best;
   if(nb)lsSet('hb-sb-best',String(score));
+  if(SB.level>=SB_NLEV)lsSet('hb-sb-boss','1');
   lbSubmit('superbug',score);
   var m=$('#sbMsg');if(m)m.textContent=(win?'🏁 Tüm bölümler bitti!':'💥 Oyun bitti')+' · Skor '+score+(nb?' · 🎉 Yeni rekor!':'');
-  var g=$('#sbGo');if(g){g.hidden=false;g.textContent='↻ Tekrar'}
+  var g=$('#sbGo'),g1=$('#sbGo1'),bossOn=lsGet('hb-sb-boss')==='1';if(g){g.hidden=false;g.textContent=bossOn?'↻ 10. bölümden devam':'↻ Tekrar'}if(g1)g1.hidden=!bossOn;
   sbDraw();
 }
 function sbStep(f){
@@ -3306,7 +3386,9 @@ function sbStep(f){
   if(SB.g){SB.coy=6}else if(SB.coy>0)SB.coy--;
   var fast=Date.now()<SB.speedUntil;
   var target=(SB.r?1:0)-(SB.l?1:0);
+  if(target)SB.face=target;
   SB.vx=target*(fast?0.2:0.13);
+  if(SB.fire){SB.fire=false;var nowF=Date.now();if(SB.ammo>0&&nowF>=SB.fireCd){SB.ammo--;SB.fireCd=nowF+350;SB.bul.push({x:SB.x+(SB.face>0?0.9:-0.3),y:SB.y+SB.h*0.45,vx:0.32*SB.face});synthPop(1200,500,.05,'square')}}
   SB.vy=Math.min(0.8,SB.vy+0.04*f);
   if(SB.jbuf>0){
     if(SB.jumps===0&&(SB.g||SB.coy>0)){SB.vy=-0.48;SB.jumps=1;SB.jbuf=0;SB.coy=0;SB.g=false}
@@ -3348,9 +3430,10 @@ function sbStep(f){
       it.alive=false;
       if(it.kind==='grow'){if(!SB.big)sbSetSize(true)}
       else if(it.kind==='life'){SB.lives++}
+      else if(it.kind==='gun'){SB.ammo+=8}
       else if(it.kind==='speed'){SB.speedUntil=Date.now()+6000}
       else if(it.kind==='shield'){SB.shieldUntil=Date.now()+8000}
-      SB.msg=(SB_KINDS.filter(function(z){return z.k===it.kind})[0]||{ic:''}).ic+' '+({grow:'Büyüdün!',life:'+1 can!',speed:'Hız arttı!',shield:'Kalkan aktif!'})[it.kind];
+      SB.msg=(SB_KINDS.filter(function(z){return z.k===it.kind})[0]||{ic:''}).ic+' '+({grow:'Büyüdün!',life:'+1 can!',speed:'Hız arttı!',shield:'Kalkan aktif!',gun:'Silah! 8 mermi'})[it.kind];
       SB.msgUntil=Date.now()+1200;
       synthPop(523,784,.08,'triangle');
     }
@@ -3371,13 +3454,83 @@ function sbStep(f){
     if(c.x>SB.x-0.5&&c.x<SB.x+0.8+0.5&&c.y>SB.y-0.5&&c.y<SB.y+SB.h+0.5){c.got=true;SB.coins++;synthPop(900,1200,.05,'sine')}
   });
   if(SB.x>=SB.map.goal){
-    if(SB.level<SB_NLEV){sbLoadLevel(SB.level+1);SB.time=Math.min(240,SB.time+60)}
-    else{sbEnd(true)}
+    if(SB.level<SB_NLEV)sbCelebrate();
+    else if(!SB.boss)sbBossStart();
   }
+  if(SB.boss)sbBossStep(f);
+  if(SB.bul.length)sbBulletStep(f);
+}
+function sbCelebrate(){
+  var lv=SB.level;
+  SB.coins+=10;SB.time=Math.min(240,SB.time+60);
+  SB.cel={until:Date.now()+2600,next:lv+1,title:'🎉 Bölüm '+lv+' tamamlandı!',sub:'+10 🪙 · '+(lv+1===SB_NLEV?'Son bölüm: Dev Böcek! 👹':'Bölüm '+(lv+1)+' başlıyor…')};
+  SB.conf=[];for(var i=0;i<60;i++)SB.conf.push({x:Math.random(),y:-Math.random()*0.5,vy:0.004+Math.random()*0.01,col:['#f43f5e','#facc15','#34d399','#60a5fa','#c084fc'][i%5]});
+  gameVoice('aaaaa','Bölüm '+lv+' tamam! 🎉','🎉');
+}
+function sbBossStart(){
+  var M=SB.map;
+  SB.boss={x:M.boss.x1-6,y:6,vx:0,vy:0,g:true,hp:6,maxhp:6,cd:120,dropAt:Date.now()+3000,stompOk:0,hurtUntil:0,alive:true,deadAt:0};
+  SB.msg='👹 DEV BÖCEK!';SB.msgUntil=Date.now()+2500;
+  gameVoice('aaaaa','Dev böcek seni bekliyor! 👹','👹');
+}
+function sbBossKill(){
+  var B=SB.boss;if(!B||!B.alive)return;
+  B.alive=false;B.deadAt=Date.now();SB.coins+=50;
+  SB.msg='💥 Dev böcek yenildi!';SB.msgUntil=Date.now()+2200;
+  gameVoice('aaaaa','Dev böcek yenildi! 🎉','🎉');
+}
+function sbBossStep(f){
+  var B=SB.boss,M=SB.map,now=Date.now();
+  if(SB.over)return;
+  if(!B.alive){if(B.deadAt&&now-B.deadAt>2200)sbEnd(true);return}
+  B.cd-=f;
+  if(B.g&&B.cd<=0){
+    if(Math.random()<0.55){B.vy=-0.62;B.vx=(SB.x<B.x?-1:1)*0.085;B.g=false}
+    else{B.vx=(Math.random()<0.5?-1:1)*0.05}
+    B.cd=110+Math.random()*60;
+  }
+  if(B.g)B.vx*=Math.pow(0.96,f);
+  B.vy=Math.min(0.9,B.vy+0.035*f);
+  B.y+=B.vy*f;
+  if(B.y>=6){B.y=6;B.vy=0;B.g=true}
+  var lo=M.boss.x0+0.5,hi=M.boss.x1-4.5;
+  B.x+=B.vx*f;
+  if(B.x<lo){B.x=lo;B.vx=Math.abs(B.vx)}
+  if(B.x>hi){B.x=hi;B.vx=-Math.abs(B.vx)}
+  if(now>=B.dropAt){
+    B.dropAt=now+5500;
+    SB.items.push({x:M.boss.x0+2+Math.random()*(M.boss.x1-M.boss.x0-5),y:0.5,vx:0.02,vy:0,alive:true,kind:Math.random()<0.5?'gun':'life'});
+  }
+  var overX=SB.x+0.8>B.x&&SB.x<B.x+4, overY=SB.y+SB.h>B.y&&SB.y<B.y+3;
+  if(overX&&overY){
+    if(SB.vy>0&&SB.y+SB.h<=B.y+0.9&&now>=B.stompOk){
+      B.stompOk=now+500;B.hp--;B.hurtUntil=now+600;SB.vy=-0.6;SB.jumps=1;
+      synthPop(700,300,.12,'square');
+      if(B.hp<=0)sbBossKill();
+    }else if(now>=SB.inv){sbHurt(false)}
+  }
+}
+function sbBulletStep(f){
+  SB.bul=SB.bul.filter(function(b){
+    b.x+=b.vx*f;
+    if(b.x<0||b.x>SB_COLS||sbSolid(Math.floor(b.x),Math.floor(b.y)))return false;
+    var B=SB.boss;
+    if(B&&B.alive&&b.x>B.x-0.2&&b.x<B.x+4.2&&b.y>B.y&&b.y<B.y+3){
+      B.hp--;B.hurtUntil=Date.now()+400;synthPop(400,200,.08,'sawtooth');
+      if(B.hp<=0)sbBossKill();
+      return false;
+    }
+    return true;
+  });
 }
 function sbLoop(ts){
   if(!SB.on)return;
   var dt=Math.min(40,ts-SB.last);SB.last=ts;
+  if(SB.cel){
+    if(Date.now()>=SB.cel.until){var nx=SB.cel.next;SB.cel=null;sbLoadLevel(nx)}
+    else{SB.conf.forEach(function(p){p.y+=p.vy*dt/16})}
+    sbDraw();SB.raf=requestAnimationFrame(sbLoop);return;
+  }
   SB.time-=dt/1000;
   if(SB.time<=0){SB.time=0;sbEnd(false);return}
   sbStep(dt/16.67);
@@ -3452,9 +3605,9 @@ function sbDraw(){
       cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(X,Y+t-3,t,3);
     }
   }
-  var fx=(M.goal-cam)*t;
+  var fx=(M.goal-cam)*t;if(!M.boss){
   cx.fillStyle='#e5e7eb';cx.fillRect(fx,oy+3*t,3,6*t);
-  cx.fillStyle='#ef4444';cx.beginPath();cx.moveTo(fx+3,oy+3*t);cx.lineTo(fx+3+t*0.9,oy+3.5*t);cx.lineTo(fx+3,oy+4*t);cx.fill();
+  cx.fillStyle='#ef4444';cx.beginPath();cx.moveTo(fx+3,oy+3*t);cx.lineTo(fx+3+t*0.9,oy+3.5*t);cx.lineTo(fx+3,oy+4*t);cx.fill();}
   SB.cn.forEach(function(c){
     if(c.got)return;
     var X=(c.x-0.5-cam)*t,Y=oy+(c.y-0.5)*t;
@@ -3484,21 +3637,40 @@ function sbDraw(){
     var phase=SB.g&&Math.abs(SB.vx)>0.01?SB.x*4:0;
     bugDraw(cx,px,py,t*0.8,t*SB.h,phase,SB.over&&!SB.win?'#ef4444':(Date.now()<SB.speedUntil?'#f59e0b':'#92400e'));
   }
+  SB.bul.forEach(function(b){cx.fillStyle='#fb923c';cx.beginPath();cx.arc((b.x-cam)*t,oy+b.y*t,t*0.16,0,Math.PI*2);cx.fill()});
+  var B=SB.boss;
+  if(B&&(B.alive||Date.now()-B.deadAt<1800)){
+    var bx=(B.x-cam)*t,by=oy+B.y*t,al=B.alive?1:Math.max(0,1-(Date.now()-B.deadAt)/1800);
+    cx.save();cx.globalAlpha=(Date.now()<B.hurtUntil&&Math.floor(Date.now()/80)%2===0)?al*0.4:al;
+    bugDraw(cx,bx,by,4*t,3*t,Date.now()/300,'#7f1d1d');
+    cx.restore();
+    var bw=Math.min(W*0.6,260),bl=W/2-bw/2,bt=40;
+    cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(bl-2,bt-2,bw+4,14);
+    cx.fillStyle='#ef4444';cx.fillRect(bl,bt,bw*Math.max(0,B.hp)/B.maxhp,10);
+    cx.fillStyle='#fff';cx.font='bold 12px system-ui,sans-serif';cx.textAlign='center';cx.fillText('👹 DEV BÖCEK '+Math.max(0,B.hp)+'/'+B.maxhp,W/2,bt-4);cx.textAlign='left';
+  }
   cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(0,0,W,30);
   cx.fillStyle='#fff';cx.font='bold 14px system-ui,sans-serif';
-  cx.fillText('❤️ '+SB.lives+'  🪙 '+SB.coins+'  B'+SB.level+'/'+SB_NLEV+(SB.big?'  🍄':'')+(Date.now()<SB.shieldUntil?'  🛡️':'')+(Date.now()<SB.speedUntil?'  ⚡':''),8,20);
+  cx.fillText('❤️ '+SB.lives+'  🪙 '+SB.coins+'  B'+SB.level+'/'+SB_NLEV+(SB.big?'  🍄':'')+(Date.now()<SB.shieldUntil?'  🛡️':'')+(Date.now()<SB.speedUntil?'  ⚡':'')+(SB.ammo>0?'  🔫'+SB.ammo:''),8,20);
   cx.textAlign='right';cx.fillText('⏱ '+Math.ceil(SB.time)+' sn',W-8,20);cx.textAlign='left';
   if(Date.now()<SB.msgUntil&&SB.msg){cx.textAlign='center';cx.font='bold 18px system-ui,sans-serif';cx.fillStyle='#fff';cx.fillText(SB.msg,W/2,H*0.3);cx.textAlign='left'}
+  if(SB.cel){
+    cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,0,W,H);
+    SB.conf.forEach(function(p){cx.fillStyle=p.col;cx.fillRect(p.x*W,p.y*H,6,10)});
+    cx.textAlign='center';cx.fillStyle='#fff';cx.font='bold 22px system-ui,sans-serif';cx.fillText(SB.cel.title,W/2,H*0.42);
+    cx.font='16px system-ui,sans-serif';cx.fillText(SB.cel.sub,W/2,H*0.5);cx.textAlign='left';
+  }
 }
 function sbKey(e){
   var d=e.type==='keydown';
   if(e.key==='ArrowLeft'||e.key==='a'){SB.l=d}
   if(e.key==='ArrowRight'||e.key==='d'){SB.r=d}
   if(e.key==='ArrowUp'||e.key===' '||e.key==='w'){if(d)SB.jp=true}
+  if(e.key==='f'||e.key==='Enter'){if(d)SB.fire=true}
   if(['ArrowLeft','ArrowRight','ArrowUp',' '].indexOf(e.key)>=0)e.preventDefault();
 }
-function sbStart(){
-  sbStop();sbInit();
+function sbStart(lv){
+  sbStop();sbInit(lv);
   SB.over=false;SB.on=true;SB.last=performance.now();
   var g=$('#sbGo');if(g)g.hidden=true;
   var m=$('#sbMsg');if(m)m.textContent='';
@@ -3515,8 +3687,8 @@ function sbOpen(){
     '<div class="bstat">🪙 <b id="sbS">0</b> · ⏱ <b id="sbT">180</b> sn · Rekor <b>'+sbBest()+'</b></div>'+
     '<canvas id="sbC" style="display:block;width:100%;height:calc(100dvh - 340px);min-height:240px;border-radius:14px;touch-action:none;margin-top:6px"></canvas>'+
     '<p class="lsub" style="text-align:center;margin:4px 0 0;font-size:12px">Ekranın sol üçte biri: sola · sağ üçte biri: sağa · orta: zıpla (havadayken tekrar zıpla)</p>'+
-    '<div id="sbCtl" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 6px;margin-top:10px">'+'<div id="sbDir" style="display:flex;gap:24px">'+'<button type="button" class="btn" id="sbL" style="width:74px;height:66px;font-size:28px;touch-action:none">◀</button>'+'<button type="button" class="btn" id="sbR" style="width:74px;height:66px;font-size:28px;touch-action:none">▶</button>'+'</div>'+'<button type="button" class="btn pri" id="sbJ" style="width:84px;height:66px;font-size:28px;touch-action:none">⤒</button>'+'</div>'+'<div style="text-align:center;margin-top:6px"><button type="button" class="btn" id="sbSwap" style="font-size:12px">⇄ Tuş yerlerini değiştir</button></div>'+'<p id="sbMsg" class="lsub" style="min-height:20px;text-align:center;margin:6px 0"></p>'+
-    '<div style="text-align:center"><button type="button" class="btn pri" id="sbGo">▶ Başla</button></div>');
+    '<div id="sbCtl" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 6px;margin-top:10px">'+'<div id="sbDir" style="display:flex;gap:24px">'+'<button type="button" class="btn" id="sbL" style="width:74px;height:66px;font-size:28px;touch-action:none">◀</button>'+'<button type="button" class="btn" id="sbR" style="width:74px;height:66px;font-size:28px;touch-action:none">▶</button>'+'</div>'+'<button type="button" class="btn pri" id="sbJ" style="width:84px;height:66px;font-size:28px;touch-action:none">⤒</button>'+'<button type="button" class="btn" id="sbF" style="width:64px;height:66px;font-size:24px;touch-action:none">🔫</button>'+'</div>'+'<div style="text-align:center;margin-top:6px"><button type="button" class="btn" id="sbSwap" style="font-size:12px">⇄ Tuş yerlerini değiştir</button></div>'+'<p id="sbMsg" class="lsub" style="min-height:20px;text-align:center;margin:6px 0"></p>'+
+    '<div style="text-align:center"><button type="button" class="btn pri" id="sbGo">'+(lsGet('hb-sb-boss')==='1'?'▶ 10. bölümden devam':'▶ Başla')+'</button> <button type="button" class="btn" id="sbGo1" '+(lsGet('hb-sb-boss')==='1'?'':'hidden')+'>↺ 1. bölümden başla</button></div>');
   activeGameStop=function(){sbStop();document.removeEventListener('keydown',sbKey);document.removeEventListener('keyup',sbKey)};
   SB.on=false;SB.over=false;SB.l=false;SB.r=false;SB.jp=false;
   document.addEventListener('keydown',sbKey);document.addEventListener('keyup',sbKey);
@@ -3527,6 +3699,7 @@ function sbOpen(){
     b.onpointerup=up;b.onpointerleave=up;b.onpointercancel=up;
   }
   hold('#sbL','l');hold('#sbR','r');hold('#sbJ','jp');
+  $('#sbF').onpointerdown=function(e){e.preventDefault();if(SB.on)SB.fire=true};
   SB.ctrl=lsGet('hb-sb-ctrl')==='L'?'L':'R';
   sbApplyCtrl();
   $('#sbSwap').onclick=function(){SB.ctrl=SB.ctrl==='R'?'L':'R';lsSet('hb-sb-ctrl',SB.ctrl);sbApplyCtrl()};
@@ -3534,14 +3707,15 @@ function sbOpen(){
   var cv=$('#sbC');
   cv.onpointerdown=function(e){
     e.preventDefault();
-    if(!SB.on&&!SB.over){sbStart();return}
+    if(!SB.on&&!SB.over){sbStart(sbDefaultLv());return}
     if(SB.over)return;
     var rc=cv.getBoundingClientRect(),fx=(e.clientX-rc.left)/rc.width;
     if(fx<0.33){SB.l=true}else if(fx>0.67){SB.r=true}else{SB.jp=true}
   };
   var rel=function(){SB.l=false;SB.r=false};
   cv.onpointerup=rel;cv.onpointerleave=rel;cv.onpointercancel=rel;
-  $('#sbGo').onclick=function(){sbStart()};
+  $('#sbGo').onclick=function(){sbStart(sbDefaultLv())};
+  $('#sbGo1').onclick=function(){sbStart(1)};
   setTimeout(sbSize,0);
   window.addEventListener('resize',sbSize);
 }
@@ -6119,9 +6293,24 @@ document.querySelectorAll('#skinSheet .skin-opt').forEach(function(b){
 
 
 var APP_VERSION='';
-var APP_VER_NO='65';
+var APP_VER_NO='66';
 try{if(S.settings&&S.settings.clips&&S.settings.clips.vid2&&!S.settings.vid2m54){delete S.settings.clips.vid2;S.settings.vid2m54=1;save()}}catch(e){}
 var APP_LATEST=[
+  ['🏘️','Katlı karınca yuvası gibi koloni','Koloni büyüdükçe yeni katlar açılır: her 20 böcekte bir kat eklenir (en fazla 5). Her kat ayrı tünel ve odalarla görünür.'],
+  ['😡','Sallayınca böcekler sinirlenir','Koloni açıkken telefonu sallarsan böcekler kızarıp çılgınca koşar, ekran sarsılır. Birkaç saniye sonra sakinleşirler.'],
+  ['🔤','Balon yazı boyutu','Böceklere dokununca çıkan yazılar varsayılan olarak küçük. Ayarlar’dan küçük, orta ya da büyük seçebilirsin.'],
+  ['🐜','Böceklere dokun','Koloniyi açıkken bir böceğe dokunursan zıplar ve tepki verir. Yuvaya dokunursan hepsi sevinir. Ayarlar’dan kapatılabilir.'],
+  ['🪳','Koloni yeniden tasarlandı','Böcekler daha sevimli ve canlı çiziliyor: antenler kıpırdar, bacaklar yürür. Koloni tam ekranda açılır, yuva ve istatistikler eklendi.'],
+  ['🌱','Her gün büyüyen koloni','Uygulamayı her açtığında koloniye bir böcek katılır. 2 gün uğramazsan 1 böcek kaybolur.'],
+  ['🎁','Hafta sonu ödülleri','Pazartesi–Cuma tam gelirsen Cumartesi ya da Pazar +3 böcek. Cumartesi de gelip 6 günü tamamlarsan +2 ek. Pazar ziyareti her hafta +3 böcek.'],
+  ['🌪️','Sal ve Topla','Sal ile böcekler koloniden koşarak çıkıp ana sayfaya dağılır. Topla ile hepsi koşarak koloni logosunun içine girer. Her böcek farklı renkte.'],
+  ['ℹ️','Koloni nasıl çalışır?','Koloni ekranındaki ℹ️ düğmesi kuralları ve ödülleri anlatır.'],
+  ['⚙️','Koloniyi kapatma','Ayarlar’dan “Hamam böceği kolonisini kapat” ile damla gizlenir. Böcek sayın korunur.'],
+  ['👹','10. bölümde Dev Böcek','Son bölümde büyük bir canavarla savaşırsın. Üstüne zıplayarak ya da 🔫 ile ateş ederek yen. Yolda can (💚) ve silah (🔫) düşer.'],
+  ['🎉','Bölüm geçiş kutlaması ve devam','Bölüm bitince kutlama çıkar, +10 🪙 kazanırsın. 10. bölümde canın biterse sonraki oyun 10. bölümden başlar; “1. bölümden başla” ile baştan da başlayabilirsin.'],
+  ['🐛','Süper Hamam Böcüğü hatası düzeltildi','7. bölümden sonra bölüm geçerken canların kendiliğinden gitmesi düzeltildi.'],
+];
+var APP_NEW=[
   ['🏖️','İzinli günler takvimde','İzin kaydı olan günler takvimde sarı görünüyor ve gün detayında “İzinlisiniz” yazıyor.'],
   ['📊','Her oynayan puan kazanır','Lig ve takım puanında oyunu oynayan herkes puan alıyor: her oyun için 20 katılım puanı + en iyi skorunun yüzdelik dilimine göre en fazla 80 puan.'],
   ['🕒','Unutulan çıkış artık sayılıyor','Çıkış girilmeyen gün gün sonuna kadar sayılır. Bugün ekranında dünkü eksik çıkış uyarısı çıkar; Kayıtlar’dan düzeltebilirsin.'],
@@ -6130,8 +6319,6 @@ var APP_LATEST=[
   ['🌙','Mübarek günler takvimi','Namaz sekmesinde Üç Aylar, kandiller, bayramlar ve Ramazan. Diyanet 2026–2027 tarihleriyle.'],
   ['🌟','Mübarek gün tebriği ve hatırlatma','Mübarek günde namaz sekmesinde tebrik çıkar; 3 gün önceden hatırlatır. Bildirim ayarlarından kapatılabilir.'],
   ['💾','Veri güvenliği','Bozuk kayıt verisi silinmeden yedeklenir; kayıt yapılamazsa uyarı çıkar.'],
-];
-var APP_NEW=[
   ['🎯','Tuş ve ekran düzeni','Tetris ve Yılan\'da yön tuşları büyüdü ve birbirinden ayrıldı; Refleks ekrana sığıyor.'],
   ['🐢','Kaplumbağa ve soru blokları','Ezilen kaplumbağa ters dönüp düşüyor; soru bloklarının altı artık her zaman vurulabilir.'],
   ['🎮','Tuş düzeni seçimi','Süper Hamam Böcüğü\'nde yön tuşları sağda ya da solda olabilir; ⇄ düğmesiyle değiştir.'],
@@ -6204,6 +6391,321 @@ function showUpdSheet(){
   document.body.insertAdjacentHTML('beforeend',html);
   document.getElementById('updOk').onclick=function(){document.getElementById('updSheet').remove()};
 }
+/* ---------- Hamam böceği kolonisi (ana sayfa) ---------- */
+var CY={n:0,days:0,bugs:[],mode:'idle',flyBugs:[],flyCv:null,fact:-1,rc:null,gather:false,shakeAt:0,angry:0};
+var CY_ANGRY=['😡 Yeter artık!','😤 Sallama!','🤬 Alt üst ettin!','😵 Başım dönüyor!'];
+var CY_PAL=[['#fbbf24','#b45309'],['#f59e0b','#7c2d12'],['#d97706','#92400e'],['#a16207','#451a03']];
+var CY_REACT=['😍 Merhaba!','🥳 Dans zamanı!','😋 Kırıntı var mı?','🤗 Seni seviyorum!','🫡 Emrin olur!','🤩 Harika bir gün!','🍂 Yuvam burası!','😴 Biraz uyuyayım…'];
+var CY_FACTS=[
+ 'Dünyada 4.500’den fazla hamam böceği türü biliniyor. Evlerimizde yaşayanlar bunların çok küçük bir kısmı.',
+ 'Hamam böcekleri başı kesilse bile haftalarca yaşayabilir. Solunumu vücudundaki deliklerle yaptığı için ölümü genelde susuzluk ve açlık getirir.',
+ 'Hamam böcekleri yaklaşık 300 milyon yıldır dünyada. Dinozorlardan da önce var oldular.',
+ 'Çoğu hamam böceği karanlığı sever ve ışığı görünce saklanır. Bu yüzden genelde geceleri ortaya çıkar.',
+ 'Antenleri, çevreyi hissetmek için kullandıkları en önemli duyu organıdır. Titreşim ve kokuyu bu sayede algılarlar.',
+ 'Bazı türler feromon denen kimyasal izlerle diğer böceklere yiyecek ya da güvenli yer hakkında mesaj verebilir.',
+ 'Hamam böcekleri su altında uzun süre nefes tutabilir. Suya düşmeleri her zaman ölümle sonuçlanmaz.',
+ 'Hamam böcekleri çok hızlı koşar. Bazı türler kendi vücut uzunluklarının onlarca katı kadar yol alabilir.',
+ 'Dişi hamam böceği yumurtalarını bir kılıfın içinde taşır. Bu kılıfta onlarca yumurta olabilir.',
+ 'Hamam böcekleri her şeyi yer: artık yemek, kağıt, tutkal. Susuzluğa ise yemeğe olduğundan daha az dayanır.'
+];
+function cyEff(d){return d.ov!=null?d.ov:d.n}
+function cyFloors(n){return Math.min(5,1+Math.floor(n/20))}
+function cyState(){var d={n:0,last:'',days:0,wk:{}};try{d=Object.assign(d,JSON.parse(lsGet('hb-colony')||'{}'))}catch(e){}if(!d.wk)d.wk={};return d}
+function cySave(d){lsSet('hb-colony',JSON.stringify(d))}
+function cyDayNum(k){var a=k.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2])/864e5)}
+function cyKeyOf(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function cyDow(k){return (new Date(cyDayNum(k)*864e5).getUTCDay()+6)%7}
+function cyMonKey(k){return cyKeyOf(cyDayNum(k)-cyDow(k))}
+/* Günlük güncelleme: ilk açılışta bir böcek, 2 gün uğramayınca kayıp, hafta sonu ödülleri */
+function cyDaily(){
+  var d=cyState(),t=dk(new Date()),msgs=[];
+  if(d.last===t){CY.n=cyEff(d);CY.days=d.days;return msgs}
+  if(d.last){
+    var missed=cyDayNum(t)-cyDayNum(d.last)-1,loss=Math.floor(missed/2);
+    if(loss>0){var before=d.n;d.n=Math.max(0,d.n-loss);msgs.push('🥀 '+missed+' gün uğramadın, '+(before-d.n)+' böcek kayboldu')}
+  }
+  d.last=t;d.days=(d.days||0)+1;
+  d.n=Math.min(500,d.n+1);msgs.push('🪳 Bugün koloniye bir böcek katıldı');
+  var wk=cyMonKey(t),dow=cyDow(t),w=d.wk[wk]||(d.wk[wk]={d:[],r:{}});
+  if(w.d.indexOf(dow)<0)w.d.push(dow);
+  var weekdays=[0,1,2,3,4].every(function(i){return w.d.indexOf(i)>=0}),bonus=0;
+  if((dow===5||dow===6)&&weekdays&&!w.r.week){w.r.week=1;bonus+=3;msgs.push('🎁 Hafta içi tam: +3 böcek')}
+  if(dow===5&&[0,1,2,3,4,5].every(function(i){return w.d.indexOf(i)>=0})&&!w.r.six){w.r.six=1;bonus+=2;msgs.push('🎁 6 gün tamam: +2 böcek')}
+  if(dow===6&&!w.r.sun){w.r.sun=1;bonus+=3;msgs.push('🎁 Pazar ziyareti: +3 böcek')}
+  d.n=Math.min(500,d.n+bonus);
+  var keys=Object.keys(d.wk).sort();while(keys.length>8)delete d.wk[keys.shift()];
+  cySave(d);CY.n=cyEff(d);CY.days=d.days;
+  return msgs;
+}
+function cyWeekInfo(){
+  var t=dk(new Date()),d=cyState(),wk=cyMonKey(t),w=d.wk[wk]||{d:[],r:{}},dow=cyDow(t),names=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  var html=names.map(function(nm,i){return '<span class="cf-day'+(w.d.indexOf(i)>=0?' on':'')+(i===dow?' today':'')+'">'+nm+'</span>'}).join('');
+  $('#colWeek').innerHTML=html;
+  $('#colWk').textContent=(w.d?w.d.length:0)+'/7';
+}
+function cyAdmRefresh(){
+  var d=cyState();CY.n=cyEff(d);
+  $('#colN').textContent=CY.n;$('#colBadge').textContent=CY.n;
+  if(!$('#colony').hidden)cySpawnStage();
+  cyUi();
+}
+function cyAdmRender(){
+  var d=cyState(),eff=cyEff(d),box=$('#admColInfo');
+  if(box)box.innerHTML='Şu an: <b>'+eff+'</b> böcek · <b>'+cyFloors(eff)+'</b> kat'+(d.ov!=null?'<br><span style="color:#facc15">✏️ Manuel sayı aktif. Kapatınca gerçek sayı olan <b>'+d.n+'</b> böceğe dönecek.</span>':'<br><span style="color:var(--muted)">Manuel sayı kapalı; sayı günlük ziyaretlerle büyüyor.</span>');
+  var inp=$('#admColN');if(inp&&!inp.value)inp.value=eff;
+  var l=$('#admList');if(l)l.innerHTML='';var c=$('#admCountLbl');if(c)c.textContent='';
+}
+function cyAdmSet(){
+  var v=Math.round(Number($('#admColN').value));
+  if(!(v>=0)){toast('Geçerli bir sayı gir');return}
+  var d=cyState();d.ov=Math.min(5000,v);cySave(d);cyAdmRefresh();cyAdmRender();
+  toast('🪳 Koloni '+d.ov+' böceğe ayarlandı');
+}
+function cyAdmOff(){
+  var d=cyState();d.ov=null;cySave(d);cyAdmRefresh();$('#admColN').value='';cyAdmRender();
+  toast('🪳 Manuel sayı kapatıldı: '+d.n+' böcek');
+}
+function cyNote(t){var e=$('#colFactTxt');if(e)e.textContent=t}
+function cySize(cv){if(!cv)return;var r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.max(200,Math.round(r.width*dpr));cv.height=Math.max(140,Math.round(r.height*dpr))}
+function cyRandPal(){
+  var h=12+Math.random()*60,s=38+Math.random()*34,l=26+Math.random()*20;
+  return ['hsl('+h.toFixed(0)+','+s.toFixed(0)+'%,'+(l+14).toFixed(0)+'%)','hsl('+h.toFixed(0)+','+s.toFixed(0)+'%,'+Math.max(8,l-10).toFixed(0)+'%)'];
+}
+function cyBug(x,y){return{x:x,y:y,a:Math.random()*Math.PI*2,sp:0.0005+Math.random()*0.0007,pause:0,ph:Math.random()*6,pal:cyRandPal(),jumpT:0,react:null}}
+function cySpawnStage(){var k=Math.min(CY.n,48);CY.bugs=[];for(var i=0;i<k;i++)CY.bugs.push(cyBug(0.08+Math.random()*0.84,0.22+Math.random()*0.55))}
+function cyStep(b,dt){
+  if(b.pause>0){b.pause-=dt;b.ph+=dt*0.004;return}
+  if(Math.random()<0.012){b.a+=(Math.random()-0.5)*2.4;if(Math.random()<0.3)b.pause=500+Math.random()*1100}
+  var sp=b.sp*dt;
+  b.x+=Math.cos(b.a)*sp;b.y+=Math.sin(b.a)*sp*0.5;
+  if(b.x<0.05){b.x=0.05;b.a=Math.PI-b.a}if(b.x>0.95){b.x=0.95;b.a=Math.PI-b.a}
+  if(b.y<0.2){b.y=0.2;b.a=-b.a}if(b.y>0.82){b.y=0.82;b.a=-b.a}
+  b.ph+=dt*0.025;
+}
+/* Sevimli böcek çizimi: gövde, kafa, gözler, kıvrılan antenler, yürüyen bacaklar */
+function cyBugDraw(cx,x,y,s,ph,pal,dir,moving){
+  var h=s*0.62;
+  cx.save();cx.translate(x,y);cx.scale(dir>=0?1:-1,1);
+  cx.strokeStyle='rgba(20,10,4,.85)';cx.lineWidth=Math.max(1,s*0.07);cx.lineCap='round';
+  for(var i=0;i<3;i++){
+    var lp=moving?Math.sin(ph*3+i*2.1)*s*0.07:0;
+    cx.beginPath();cx.moveTo(-s*0.08+i*s*0.13,h*0.25);cx.lineTo(-s*0.3+i*s*0.1,h*0.78+lp);cx.stroke();
+    cx.beginPath();cx.moveTo(-s*0.08+i*s*0.13,-h*0.25);cx.lineTo(-s*0.3+i*s*0.1,-h*0.78-lp);cx.stroke();
+  }
+  var g=cx.createRadialGradient(-s*0.12,-h*0.25,s*0.04,0,0,s*0.5);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);
+  cx.fillStyle=g;cx.beginPath();cx.ellipse(0,0,s*0.4,h*0.5,0,0,Math.PI*2);cx.fill();
+  cx.strokeStyle='rgba(0,0,0,.28)';cx.lineWidth=Math.max(1,s*0.035);
+  cx.beginPath();cx.moveTo(-s*0.14,-h*0.42);cx.quadraticCurveTo(-s*0.02,0,-s*0.14,h*0.42);cx.stroke();
+  cx.fillStyle=pal[1];cx.beginPath();cx.arc(s*0.36,0,s*0.17,0,Math.PI*2);cx.fill();
+  var aw=Math.sin(ph*2.2)*s*0.09;
+  cx.strokeStyle='rgba(30,15,5,.85)';cx.lineWidth=Math.max(1,s*0.045);
+  cx.beginPath();cx.moveTo(s*0.44,-s*0.05);cx.quadraticCurveTo(s*0.66,-s*0.34+aw,s*0.86,-s*0.26+aw);cx.stroke();
+  cx.beginPath();cx.moveTo(s*0.44,s*0.05);cx.quadraticCurveTo(s*0.66,s*0.34-aw,s*0.86,s*0.26-aw);cx.stroke();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(s*0.41,-s*0.08,s*0.065,0,Math.PI*2);cx.fill();cx.beginPath();cx.arc(s*0.41,s*0.08,s*0.065,0,Math.PI*2);cx.fill();
+  cx.fillStyle='#111';cx.beginPath();cx.arc(s*0.43,-s*0.08,s*0.032,0,Math.PI*2);cx.fill();cx.beginPath();cx.arc(s*0.43,s*0.08,s*0.032,0,Math.PI*2);cx.fill();
+  cx.restore();
+}
+function cyDrawNest(cx,W,H,floors){
+  var nx=W*0.5,ny=H*0.93,F=floors||1,rowH=H*0.075;
+  /* kat kesiti: her kat ayrı bir tünel ve odalar */
+  for(var f=0;f<F;f++){
+    var y=ny-H*0.16-f*rowH*1.3;
+    cx.fillStyle='rgba(40,20,6,.75)';cx.fillRect(W*0.2,y,W*0.6,rowH*0.62);
+    cx.fillStyle='rgba(120,70,25,.5)';
+    for(var c=0;c<5;c++){cx.beginPath();cx.ellipse(W*(0.27+c*0.12),y+rowH*0.31,W*0.03,rowH*0.22,0,0,Math.PI*2);cx.fill()}
+    cx.fillStyle='rgba(255,236,190,.75)';cx.font=Math.round(Math.min(H*0.042,11*(window.devicePixelRatio||1)))+'px system-ui,sans-serif';
+    cx.fillText('Kat '+(f+1),W*0.205,y-rowH*0.12);
+  }
+  var g=cx.createLinearGradient(0,ny-H*0.16,0,ny);g.addColorStop(0,'#a16207');g.addColorStop(1,'#451a03');
+  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(nx,ny+H*0.02,W*0.2,H*0.05,0,0,Math.PI*2);cx.fill();
+  cx.fillStyle=g;cx.beginPath();cx.ellipse(nx,ny,W*0.15,H*0.15,0,Math.PI,Math.PI*2);cx.fill();
+  cx.fillStyle='#1c0a02';cx.beginPath();cx.ellipse(nx,ny-H*0.02,W*0.045,H*0.035,0,Math.PI,Math.PI*2);cx.fill();
+  cx.fillStyle='rgba(255,255,255,.12)';cx.beginPath();cx.ellipse(nx-W*0.05,ny-H*0.1,W*0.05,H*0.025,-0.4,0,Math.PI*2);cx.fill();
+  cx.font=Math.round(Math.min(H*0.09,26))+'px system-ui,sans-serif';cx.textAlign='center';cx.fillText('🍂',nx-W*0.13,ny-H*0.05);cx.fillText('🍃',nx+W*0.13,ny-H*0.08);cx.textAlign='left';
+}
+function cyDrawStage(){
+  var cv=$('#colC');if(!cv||!cv.width)return;
+  var cx=cv.getContext('2d'),W=cv.width,H=cv.height,dp=window.devicePixelRatio||1;
+  var bg=cx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#172036');bg.addColorStop(0.7,'#0d1426');bg.addColorStop(1,'#1f1407');
+  cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.35)';
+  for(var k=0;k<14;k++){cx.beginPath();cx.arc((k*97.3)%W,(k*53.7)%(H*0.5),0.8*dp,0,Math.PI*2);cx.fill()}
+  cyDrawNest(cx,W,H,cyFloors(CY.n));
+  var s=Math.max(13*dp,Math.min(H*0.17,30*dp));
+  var now=Date.now();
+  CY.bugs.slice().sort(function(a,b){return a.y-b.y}).forEach(function(b){
+    var lift=b.jumpT>0?Math.sin((1-b.jumpT/500)*Math.PI)*H*0.12:0;
+    var bx=b.x*W,by=b.y*H-lift;
+    var angryNow=CY.angry>now;
+    cyBugDraw(cx,bx,by,s,b.ph,angryNow?['#fca5a5','#7f1d1d']:b.pal,Math.cos(b.a)>=0?1:-1,b.pause<=0||b.jumpT>0||angryNow);
+    if(b.react&&now<b.react.until){
+      var fs=Math.round(({k:9,o:12,b:15}[(S.settings&&S.settings.colTxt)||'k']||9)*dp);cx.font=fs+'px system-ui,sans-serif';
+      var tw=cx.measureText(b.react.txt).width+16*dp,th=fs*1.8,tx=Math.min(W-tw-4,Math.max(4,bx-tw/2)),ty=by-s*1.1-th;
+      cx.fillStyle='rgba(15,23,42,.92)';cx.fillRect(tx,ty,tw,th);
+      cx.fillStyle='#fde68a';cx.fillRect(tx,ty+th-2*dp,tw,2*dp);
+      cx.fillStyle='#fff';cx.textAlign='left';cx.fillText(b.react.txt,tx+8*dp,ty+th*0.68);
+    }
+  });
+  if(!CY.bugs.length){cx.fillStyle='rgba(255,255,255,.65)';cx.font=Math.round(13*dp)+'px system-ui,sans-serif';cx.textAlign='center';cx.fillText('Koloni henüz boş',W/2,H*0.4);cx.textAlign='left'}
+}
+function cyNest(){var r=$('#colStage').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*0.9}}
+function cyFlyCanvas(){
+  if(!CY.flyCv){var c=document.createElement('canvas');c.id='cyFly';c.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:1150';document.body.appendChild(c);CY.flyCv=c}
+  CY.flyCv.width=innerWidth;CY.flyCv.height=innerHeight;return CY.flyCv;
+}
+function cyTouch(e){
+  if(S.settings&&S.settings.colTouch===false)return;
+  var cv=$('#colC');if(!cv||CY.mode!=='idle')return;
+  var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x<0||y<0||x>r.width||y>r.height)return;
+  var best=null,bd=1e9;
+  CY.bugs.forEach(function(b){var d=Math.hypot(b.x*r.width-x,b.y*r.height-y);if(d<bd){bd=d;best=b}});
+  if(best&&bd<Math.max(24,r.height*0.13)){
+    best.jumpT=500;best.react={txt:CY_REACT[Math.floor(Math.random()*CY_REACT.length)],until:Date.now()+1500};
+    synthPop(880,520,.08,'triangle');
+  }else if(Math.hypot(r.width*0.5-x,r.height*0.93-y)<r.width*0.2){
+    CY.bugs.forEach(function(b,i){b.jumpT=500+i*30;b.react={txt:'🎉 Yuvaya hoş geldiniz!',until:Date.now()+1600+i*30}});
+    synthPop(660,990,.08,'sine');
+  }
+}
+function cyDropTarget(){
+  var el=$('#colOpen');var r=el&&!el.hidden?el.getBoundingClientRect():null;
+  return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight-120};
+}
+function cyPulseDrop(){var el=$('#colOpen');if(el&&el.animate)el.animate([{transform:'translateY(-50%) scale(1.25)'},{transform:'translateY(-50%) scale(1)'}],{duration:420})}
+/* Tek düğme kuralı: Sal/Topla yalnızca bir tane görünür; Topla açık pencerede ya da kapalıyken damla yanında çıkar */
+function cyUi(){
+  var fly=CY.mode!=='idle',open=!$('#colony').hidden,off=!!(S.settings&&S.settings.colOff);
+  var sal=$('#colSal'),tp=$('#colTopla');
+  if(sal)sal.hidden=fly;
+  if(tp)tp.hidden=!(fly&&open&&!CY.gather);
+  if(CY.rc)CY.rc.hidden=!(fly&&!open&&!CY.gather&&!off);
+}
+function cySal(){
+  if(CY.mode!=='idle')return;
+  /* Böcekler logodan (damla) çıkıp ana sayfaya koşar: koloni penceresi kapanır ki dışarısı görünsün */
+  cyClose();
+  var lg=cyDropTarget(),k=Math.min(CY.n,60);
+  cyFlyCanvas();CY.flyBugs=[];
+  for(var i=0;i<k;i++){
+    var a=Math.random()*Math.PI*2;
+    CY.flyBugs.push({x:lg.x+(Math.random()-0.5)*10,y:lg.y+(Math.random()-0.5)*10,a:a,sp:5+Math.random()*2,run:800+Math.random()*700,t:0,ph:Math.random()*6,pal:cyRandPal(),gather:false,done:false,wait:Math.random()*220,dir:1});
+  }
+  CY.bugs=[];CY.mode='fly';CY.gather=false;
+  cyUi();
+  synthPop(900,400,.15,'triangle');
+  cyNote('🌪️ Böcekler kolondan çıktı! Hepsini geri toplamak için Topla’ya bas.');
+}
+function cyFlyStep(dt){
+  var W=innerWidth,H=innerHeight,k=dt/16;
+  CY.flyBugs.forEach(function(b){
+    if(b.done)return;
+    if(b.wait>0){b.wait-=dt;return}
+    if(!b.gather){
+      if(b.run>0){
+        b.run-=dt;b.x+=Math.cos(b.a)*b.sp*k;b.y+=Math.sin(b.a)*b.sp*k;
+      }else{
+        b.t-=dt;if(b.t<=0){b.a+=(Math.random()-0.5)*2.4;b.sp=1.8+Math.random()*2.6;b.t=500+Math.random()*1000}
+        b.x+=Math.cos(b.a)*b.sp*k;b.y+=Math.sin(b.a)*b.sp*k;
+      }
+      if(b.x<10){b.x=10;b.a=Math.PI-b.a}if(b.x>W-10){b.x=W-10;b.a=Math.PI-b.a}
+      if(b.y<10){b.y=10;b.a=-b.a}if(b.y>H-80){b.y=H-80;b.a=-b.a}
+    }else{
+      var tg=cyDropTarget(),dx=tg.x-b.x,dy=tg.y-b.y,d=Math.hypot(dx,dy);
+      if(d<14){b.done=true;return}
+      var sp=Math.min(d,12)*k;b.x+=dx/d*sp;b.y+=dy/d*sp;
+    }
+    b.ph+=dt*0.028;b.dir=Math.cos(b.a)>=0?1:-1;
+  });
+  if(CY.flyBugs.length&&CY.flyBugs.every(function(b){return b.done}))cyFinish();
+}
+function cyFlyDraw(){
+  var cv=CY.flyCv;if(!cv)return;var cx=cv.getContext('2d');cx.clearRect(0,0,cv.width,cv.height);
+  CY.flyBugs.forEach(function(b){if(b.done||b.wait>0)return;cyBugDraw(cx,b.x,b.y,20,b.ph,b.pal,b.dir||1,true)});
+}
+function cyTopla(){
+  if(CY.mode!=='fly'||CY.gather)return;
+  CY.gather=true;
+  if(!$('#colony').hidden)cyClose();
+  CY.flyBugs.forEach(function(b){b.gather=true;b.wait=Math.random()*320});
+  cyUi();
+  cyNote('🧺 Böcekler koloni logosuna koşuyor…');
+}
+function cyFinish(){
+  CY.mode='idle';CY.gather=false;CY.flyBugs=[];
+  if(CY.flyCv){var cx=CY.flyCv.getContext('2d');cx.clearRect(0,0,CY.flyCv.width,CY.flyCv.height)}
+  cyPulseDrop();cyUi();
+  gameVoice('lululu','LÜLÜLÜ! 🪳','🪳');
+  cyNote('Koloni yuvasına döndü ✅ Böcekler logoda toplandı.');
+}
+function cyShake(e){
+  if(CY.mode!=='idle'||$('#colony').hidden)return;
+  var a=e.acceleration||{},m=Math.sqrt((a.x||0)*(a.x||0)+(a.y||0)*(a.y||0)+(a.z||0)*(a.z||0));
+  if(m<18)return;
+  var now=Date.now();if(now-CY.shakeAt<2500)return;
+  CY.shakeAt=now;CY.angry=now+3500;
+  CY.bugs.forEach(function(b,i){b.jumpT=350;b.react={txt:CY_ANGRY[Math.floor(Math.random()*CY_ANGRY.length)],until:now+1800+i*10}});
+  var st=$('#colStage');if(st){st.classList.remove('cy-shake');void st.offsetWidth;st.classList.add('cy-shake')}
+  synthPop(220,110,.2,'sawtooth');
+  cyNote('😡 Böcekler sinirlendi! Biraz bekle, sakinleşsinler.');
+}
+function cyFact(){CY.fact=(CY.fact+1)%CY_FACTS.length;cyNote('💡 '+CY_FACTS[CY.fact])}
+function cyApplyVis(){
+  var off=!!(S.settings&&S.settings.colOff);
+  var ob=$('#colOpen');if(ob)ob.hidden=off;
+  if(off){
+    if(CY.mode==='fly'){CY.mode='idle';CY.gather=false;CY.flyBugs=[];if(CY.flyCv){CY.flyCv.getContext('2d').clearRect(0,0,CY.flyCv.width,CY.flyCv.height)}}
+    $('#colony').hidden=true;
+  }
+  cyUi();
+}
+function cyOpen(){
+  if(S.settings&&S.settings.colOff)return;
+  if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().catch(function(){})}
+  $('#colony').hidden=false;cyWeekInfo();cySize($('#colC'));cySpawnStage();cyUi();
+  $('#colN').textContent=CY.n;$('#colDays').textContent=CY.days;$('#colBadge').textContent=CY.n;
+  cyNote(CY.mode==='fly'?'🌪️ Böcekler ana sayfada dolaşıyor. Topla’ya basarak geri çağır.':'Bilgi’ye bas, hamam böceklerini öğren. ℹ️ ile koloninin nasıl çalıştığını gör.');
+}
+function cyClose(){$('#colony').hidden=true;cyUi()}
+var cyLast=0;
+function cyLoop(ts){
+  var dt=Math.min(50,(ts-cyLast)||16);cyLast=ts;
+  if(CY.mode==='fly'){cyFlyStep(dt);cyFlyDraw()}
+  else if(!$('#colony').hidden&&!document.hidden){
+    var ang=CY.angry>Date.now();
+    CY.bugs.forEach(function(b){
+      if(ang){b.pause=0;if(Math.random()<0.04)b.a+=(Math.random()-0.5)*3.5;b.sp=0.0022;cyStep(b,dt*2.2)}
+      else cyStep(b,dt);
+      if(b.jumpT>0)b.jumpT-=dt;
+    });
+    cyDrawStage();
+  }
+  requestAnimationFrame(cyLoop);
+}
+function cyInit(){
+  if(!$('#colC'))return;
+  var msgs=cyDaily();
+  $('#colN').textContent=CY.n;$('#colBadge').textContent=CY.n;
+  document.body.appendChild($('#colony'));
+  var rc=document.createElement('button');rc.type='button';rc.className='btn pri';rc.id='colRecall';rc.hidden=true;rc.textContent='🧺 Topla';
+  rc.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:1200;box-shadow:0 8px 22px rgba(0,0,0,.45)';
+  rc.onclick=cyTopla;document.body.appendChild(rc);CY.rc=rc;
+  $('#colOpen').onclick=cyOpen;$('#colClose').onclick=cyClose;
+  $('#colInfoBtn').onclick=function(){$('#colInfo').hidden=false};$('#colInfoClose').onclick=function(){$('#colInfo').hidden=true};
+  $('#colSal').onclick=cySal;$('#colTopla').onclick=cyTopla;$('#colFact').onclick=cyFact;
+  window.addEventListener('resize',function(){cySize($('#colC'))});
+  $('#colC').addEventListener('pointerdown',cyTouch);
+  window.addEventListener('devicemotion',cyShake);
+  $('#admModeCol').onclick=function(){admSetMode('col')};
+  $('#admColSet').onclick=cyAdmSet;$('#admColOff').onclick=cyAdmOff;
+  var sx=$('#setColTxt');if(sx){sx.value=(S.settings&&S.settings.colTxt)||'k';sx.onchange=function(){S.settings=Object.assign({},S.settings,{colTxt:sx.value});save()}}
+  var st=$('#setColTouch');if(st){st.checked=!(S.settings&&S.settings.colTouch===false);st.onchange=function(){S.settings=Object.assign({},S.settings,{colTouch:st.checked});save()}}
+  var sc=$('#setColOff');if(sc){sc.checked=!!(S.settings&&S.settings.colOff);sc.onchange=function(){S.settings=Object.assign({},S.settings,{colOff:sc.checked});save();cyApplyVis()}}
+  cySpawnStage();cyApplyVis();cyUi();
+  if(msgs.length)toast(msgs.slice(0,2).join(' · '));
+  requestAnimationFrame(cyLoop);
+}
+setTimeout(cyInit,0);
 function renderNews(){var el=$('#newsBox');if(!el)return;el.innerHTML='<b>🆕 Yenilikler · v'+APP_VER_NO+'</b><ul style="padding-left:18px;margin:6px 0">'+APP_LATEST.map(function(c){return '<li style="margin-bottom:3px">'+c[0]+' <b>'+c[1]+'</b>: '+c[2]+'</li>'}).join('')+'</ul>'}
 renderNews();
 var appVerEl=$('#appVerFoot');if(appVerEl)appVerEl.textContent='Hamam Böceği · v'+APP_VER_NO;
@@ -7045,9 +7547,13 @@ function admSetMode(m,noRender){
   $('#admAccTools').hidden=(m!=='acc');
   $('#admModeFb').classList.toggle('pri',m==='fb');
   $('#admModeTime').classList.toggle('pri',m==='time');
+  $('#admModeCol').classList.toggle('pri',m==='col');
+  var cbx=$('#admColBox');if(cbx)cbx.hidden=(m!=='col');
+  if(m==='col'){cyAdmRender();return}
   if(!noRender)admRender();
 }
-function admLoad(){if(admMode==='teams'){admTeamsLoad();return}
+function admLoad(){if(admMode==='col'){cyAdmRender();return}
+  if(admMode==='teams'){admTeamsLoad();return}
   if(admMode==='time'){admTimeLoad();return}
   if(admMode==='fb'){admFbLoad();return}
   $('#admCountLbl').textContent='Yükleniyor…';
